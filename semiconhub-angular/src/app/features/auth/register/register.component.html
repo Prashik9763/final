@@ -1,0 +1,437 @@
+<div class="auth-page">
+  <a routerLink="/" class="auth-home-link auth-page-home">
+    <span class="material-icons">home</span>
+    <span>Home</span>
+  </a>
+
+  <div class="auth-left">
+    <div class="auth-overlay"></div>
+    <div class="auth-left-content">
+      <div class="auth-badge">
+        Join the SemiconHub Ecosystem
+      </div>
+      <h1>
+        Powering<br>
+        Semiconductor<br>
+        Collaboration.
+      </h1>
+      <p>
+        Onboard your organization to access real-time sourcing, RFQ networks, secured design workspace, and advanced manufacturing tracking.
+      </p>
+      <div class="auth-stats">
+        <div class="auth-stat-card">
+          <h2>{{ formatMetric(platformMetrics()?.rfqsProcessed) }}</h2>
+          <span>RFQs Processed</span>
+        </div>
+        <div class="auth-stat-card">
+          <h2>{{ formatMetric(platformMetrics()?.manufacturers) }}</h2>
+          <span>Manufacturers</span>
+        </div>
+        <div class="auth-stat-card">
+          <h2>{{ formatMetric(platformMetrics()?.designPartners) }}</h2>
+          <span>Design Partners</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="form-box register-box">
+      <div class="auth-brand-row">
+        <div class="auth-logo">
+          SEMICONHUB
+        </div>
+      </div>
+
+      @if (successMessage()) {
+        <div class="success-screen">
+          <div class="success-icon">OK</div>
+          <h2>Registration Successful</h2>
+          <p>{{ successMessage() }}</p>
+          <button class="auth-btn" routerLink="/auth/login">Proceed to Login</button>
+        </div>
+      } @else {
+        <h2>Register Organization</h2>
+        <p class="form-subtitle">Set up your enterprise account</p>
+
+        <div class="steps-indicator">
+          <div class="step-dot" [class.active]="currentStep() >= 1" [class.completed]="currentStep() > 1">1</div>
+          <div class="step-line" [class.active]="currentStep() >= 2"></div>
+          <div class="step-dot" [class.active]="currentStep() >= 2" [class.completed]="currentStep() > 2">2</div>
+          <div class="step-line" [class.active]="currentStep() >= 3"></div>
+          <div class="step-dot" [class.active]="currentStep() >= 3" [class.completed]="currentStep() > 3">3</div>
+          <div class="step-line" [class.active]="currentStep() >= 4"></div>
+          <div class="step-dot step-dot-compact" [class.active]="currentStep() >= 4" [class.completed]="currentStep() > 4">4</div>
+          <div class="step-line" [class.active]="currentStep() >= 5"></div>
+          <div class="step-dot step-dot-compact" [class.active]="currentStep() >= 5" [class.completed]="currentStep() > 5">5</div>
+          <div class="step-line" [class.active]="currentStep() >= 6"></div>
+          <div class="step-dot step-dot-compact" [class.active]="currentStep() >= 6" [class.completed]="currentStep() > 6">6</div>
+        </div>
+
+        @if (errorMessage()) {
+          <div class="error-alert">
+            {{ errorMessage() }}
+          </div>
+        }
+
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+          @if (currentStep() === 1) {
+            <div class="wizard-step">
+              <label class="step-label">Select Organization Type</label>
+              <div class="user-types">
+                <div class="user-card" [class.selected]="selectedType() === 'BUYER'" (click)="selectOrgType('BUYER')">
+                  <h3>Buyer / OEM</h3>
+                  <p>Procure chips, publish requirements and RFQs</p>
+                </div>
+                <div class="user-card" [class.selected]="selectedType() === 'MANUFACTURER'" (click)="selectOrgType('MANUFACTURER')">
+                  <h3>Manufacturer</h3>
+                  <p>Provide fabrication, assembly and testing services</p>
+                </div>
+                <div class="user-card" [class.selected]="selectedType() === 'DESIGN'" (click)="selectOrgType('DESIGN')">
+                  <h3>Design Company</h3>
+                  <p>Design chips, collaborate on blueprints and specs</p>
+                </div>
+                <div class="user-card" [class.selected]="selectedType() === 'DISTRIBUTOR'" (click)="selectOrgType('DISTRIBUTOR')">
+                  <h3>Distributor</h3>
+                  <p>Manage semiconductor catalogs and warehouse inventory</p>
+                </div>
+              </div>
+
+              <button type="button" class="auth-btn next-btn" [disabled]="!selectedType()" (click)="nextStep()">
+                Continue
+              </button>
+            </div>
+          }
+
+          @if (currentStep() === 2) {
+            <div class="wizard-step details-step">
+              <div class="input-group">
+                <label for="companyName">Official Company Name</label>
+                <input
+                  type="text"
+                  id="companyName"
+                  formControlName="companyName"
+                  class="auth-input"
+                  placeholder="e.g. Intel Corp."
+                  [class.invalid]="registerForm.get('companyName')?.touched && registerForm.get('companyName')?.invalid"
+                >
+                @if (registerForm.get('companyName')?.touched && registerForm.get('companyName')?.errors?.['required']) {
+                  <span class="validation-error">Company name is required</span>
+                }
+              </div>
+
+              <div class="input-group">
+                <label for="email">Business Email</label>
+                <input
+                  type="email"
+                  id="email"
+                  formControlName="email"
+                  class="auth-input"
+                  placeholder="name@company.com"
+                  [class.invalid]="registerForm.get('email')?.touched && registerForm.get('email')?.invalid"
+                >
+                @if (registerForm.get('email')?.touched && registerForm.get('email')?.errors?.['required']) {
+                  <span class="validation-error">Business email is required</span>
+                }
+                @if (registerForm.get('email')?.touched && registerForm.get('email')?.errors?.['email']) {
+                  <span class="validation-error">Invalid email format</span>
+                }
+              </div>
+
+              <div class="input-group">
+                <label for="companyWebsite">Company Website</label>
+                <input
+                  type="text"
+                  id="companyWebsite"
+                  formControlName="companyWebsite"
+                  class="auth-input"
+                  placeholder="https://example.com"
+                  [class.invalid]="registerForm.get('companyWebsite')?.touched && registerForm.get('companyWebsite')?.invalid"
+                >
+                @if (registerForm.get('companyWebsite')?.touched && registerForm.get('companyWebsite')?.errors?.['required']) {
+                  <span class="validation-error">Company website is required</span>
+                }
+              </div>
+
+              <div class="input-group">
+                <label for="companyCountry">Country / Region</label>
+                <input
+                  type="text"
+                  id="companyCountry"
+                  formControlName="companyCountry"
+                  class="auth-input"
+                  placeholder="e.g. India"
+                  [class.invalid]="registerForm.get('companyCountry')?.touched && registerForm.get('companyCountry')?.invalid"
+                >
+                @if (registerForm.get('companyCountry')?.touched && registerForm.get('companyCountry')?.errors?.['required']) {
+                  <span class="validation-error">Country / region is required</span>
+                }
+              </div>
+
+              <div class="input-group">
+                <label for="gstNumber">GST / Business Registration Number</label>
+                <input
+                  type="text"
+                  id="gstNumber"
+                  formControlName="gstNumber"
+                  class="auth-input"
+                  placeholder="e.g. 27ABCDE1234F1Z5"
+                  [class.invalid]="registerForm.get('gstNumber')?.touched && registerForm.get('gstNumber')?.invalid"
+                >
+                @if (registerForm.get('gstNumber')?.touched && registerForm.get('gstNumber')?.errors?.['required']) {
+                  <span class="validation-error">GST / registration number is required</span>
+                }
+              </div>
+
+              <div class="wizard-actions">
+                <button type="button" class="back-link" (click)="prevStep()">Back</button>
+                <button type="button" class="auth-btn inline-btn" (click)="nextStep()">
+                  Next
+                </button>
+              </div>
+            </div>
+          }
+
+          @if (currentStep() === 3) {
+            <div class="wizard-step document-step">
+              <h3 class="step-heading">Business Verification</h3>
+              <p class="step-copy">Upload the business verification document step from the legacy flow. Backend-linked upload is added in the next implementation step.</p>
+
+              <label class="upload-box">
+                <input type="file" accept=".pdf,.png,.jpg,.jpeg" (change)="onBusinessDocSelected($event)">
+                <div>
+                  <h3>Upload GST / Registration Certificate</h3>
+                  <p>PDF, PNG or JPG</p>
+                </div>
+              </label>
+
+              @if (uploadedDocumentName()) {
+                <div class="uploaded-success">
+                  Uploaded: {{ uploadedDocumentName() }}
+                </div>
+              } @else if (selectedBusinessFile()) {
+                <div class="uploaded-success">
+                  Selected: {{ selectedBusinessFile()?.name }}
+                </div>
+              }
+
+              <div class="wizard-actions">
+                <button type="button" class="back-link" (click)="prevStep()">Back</button>
+                <button type="button" class="auth-btn inline-btn" [disabled]="isUploadingDocument()" (click)="nextStep()">
+                  {{ isUploadingDocument() ? 'Uploading...' : 'Next' }}
+                </button>
+              </div>
+            </div>
+          }
+
+          @if (currentStep() === 4) {
+            <div class="wizard-step admin-step">
+              <div class="input-group">
+                <label for="fullName">Admin Full Name</label>
+                <input
+                  type="text"
+                  id="fullName"
+                  formControlName="fullName"
+                  class="auth-input"
+                  placeholder="e.g. Jane Doe"
+                  [class.invalid]="registerForm.get('fullName')?.touched && registerForm.get('fullName')?.invalid"
+                >
+                @if (registerForm.get('fullName')?.touched && registerForm.get('fullName')?.errors?.['required']) {
+                  <span class="validation-error">Full name is required</span>
+                }
+              </div>
+
+              <div class="input-group">
+                <label for="adminRole">Job Title</label>
+                <input
+                  type="text"
+                  id="adminRole"
+                  formControlName="adminRole"
+                  class="auth-input"
+                  placeholder="e.g. Procurement Lead"
+                  [class.invalid]="registerForm.get('adminRole')?.touched && registerForm.get('adminRole')?.invalid"
+                >
+                @if (registerForm.get('adminRole')?.touched && registerForm.get('adminRole')?.errors?.['required']) {
+                  <span class="validation-error">Job title is required</span>
+                }
+              </div>
+
+              <div class="input-group">
+                <label for="phoneNumber">Mobile Number</label>
+                <div class="phone-field">
+                  <select
+                    formControlName="phoneCountryCode"
+                    class="auth-input country-code-select"
+                    aria-label="Mobile country code"
+                  >
+                    @for (country of phoneCountries; track country.label) {
+                      <option [value]="country.code">{{ country.code }} {{ country.label }}</option>
+                    }
+                  </select>
+                  <input
+                    type="tel"
+                    inputmode="numeric"
+                    id="phoneNumber"
+                    formControlName="phoneNumber"
+                    class="auth-input"
+                    [placeholder]="phoneNumberHint()"
+                    (input)="normalizePhoneNumber($event)"
+                    [class.invalid]="(registerForm.get('phoneNumber')?.touched && registerForm.get('phoneNumber')?.invalid) || mobileNumberHasError()"
+                  >
+                </div>
+                @if (registerForm.get('phoneNumber')?.touched && registerForm.get('phoneNumber')?.errors?.['required']) {
+                  <span class="validation-error">Mobile number is required</span>
+                }
+                @if (registerForm.get('phoneNumber')?.touched && registerForm.get('phoneNumber')?.errors?.['pattern']) {
+                  <span class="validation-error">Mobile number must contain digits only and be at least 7 digits.</span>
+                }
+                @if (mobileNumberHasError()) {
+                  <span class="validation-error">Enter a valid {{ phoneNumberHint() }} mobile number for {{ selectedPhoneCountry().label }}.</span>
+                }
+              </div>
+
+              <div class="input-group">
+                <label for="password">Create Password</label>
+                <div class="password-wrapper">
+                  <input
+                    [type]="showPassword() ? 'text' : 'password'"
+                    id="password"
+                    formControlName="password"
+                    class="auth-input"
+                    placeholder="Minimum 8 characters"
+                    [class.invalid]="registerForm.get('password')?.touched && registerForm.get('password')?.invalid"
+                  >
+                  <button type="button" class="toggle-password" (click)="togglePasswordVisibility()">
+                    {{ showPassword() ? 'Hide' : 'Show' }}
+                  </button>
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <div class="password-wrapper">
+                  <input
+                    [type]="showConfirmPassword() ? 'text' : 'password'"
+                    id="confirmPassword"
+                    formControlName="confirmPassword"
+                    class="auth-input"
+                    placeholder="Re-enter password"
+                    [class.invalid]="(registerForm.get('confirmPassword')?.touched && registerForm.get('confirmPassword')?.invalid) || (registerForm.touched && registerForm.errors?.['passwordMismatch'])"
+                  >
+                  <button type="button" class="toggle-password" (click)="toggleConfirmPasswordVisibility()">
+                    {{ showConfirmPassword() ? 'Hide' : 'Show' }}
+                  </button>
+                </div>
+                @if (registerForm.get('confirmPassword')?.touched && registerForm.get('confirmPassword')?.errors?.['required']) {
+                  <span class="validation-error">Confirm password is required</span>
+                }
+                @if (registerForm.get('confirmPassword')?.touched && registerForm.errors?.['passwordMismatch']) {
+                  <span class="validation-error">Passwords do not match</span>
+                }
+              </div>
+
+              @if (passwordRuleState().hasValue) {
+                <div class="password-rules">
+                  <div [class.valid]="passwordRuleState().minLengthRule">8+ characters</div>
+                  <div [class.valid]="passwordRuleState().uppercaseRule">Uppercase letter</div>
+                  <div [class.valid]="passwordRuleState().numberRule">Number</div>
+                  <div [class.valid]="passwordRuleState().specialRule">Special character</div>
+                </div>
+              }
+
+              <div class="wizard-actions">
+                <button type="button" class="back-link" (click)="prevStep()">Back</button>
+                <button type="button" class="auth-btn inline-btn" (click)="nextStep()">
+                  Next
+                </button>
+              </div>
+            </div>
+          }
+
+          @if (currentStep() === 5) {
+            <div class="wizard-step verify-step">
+              <h3 class="step-heading">Verification</h3>
+              <p class="step-copy">Verify the business email now. Mobile OTP remains blocked until an SMS provider is integrated on the backend.</p>
+
+              <div class="input-group">
+                <label for="emailOtp">Email Verification Code</label>
+                <input
+                  type="text"
+                  id="emailOtp"
+                  formControlName="emailOtp"
+                  class="auth-input"
+                  placeholder="Enter email OTP"
+                >
+              </div>
+
+              @if (emailOtpStatusMessage()) {
+                <div class="uploaded-success">
+                  {{ emailOtpStatusMessage() }}
+                </div>
+              }
+
+              @if (isEmailVerified()) {
+                <div class="pending-box">
+                  Email verification complete. Continue to final review.
+                </div>
+              } @else {
+                <div class="wizard-actions">
+                  <button type="button" class="back-link" (click)="sendEmailOtp()">
+                    {{ isSendingEmailOtp() ? 'Sending...' : (isEmailOtpSent() ? 'Resend Email OTP' : 'Send Email OTP') }}
+                  </button>
+                  <button type="button" class="auth-btn inline-btn" [disabled]="isVerifyingEmailOtp()" (click)="verifyEmailOtp()">
+                    {{ isVerifyingEmailOtp() ? 'Verifying...' : 'Verify Email OTP' }}
+                  </button>
+                </div>
+              }
+
+              <div class="pending-box">
+                Mobile OTP is not implemented because no SMS provider integration exists in the current backend. Required for production: SMS delivery provider, credential configuration, send API, and verification callback or code-validation flow.
+              </div>
+
+              <div class="wizard-actions">
+                <button type="button" class="back-link" (click)="prevStep()">Back</button>
+                <button type="button" class="auth-btn inline-btn" [disabled]="!isEmailVerified()" (click)="nextStep()">
+                  Next
+                </button>
+              </div>
+            </div>
+          }
+
+          @if (currentStep() === 6) {
+            <div class="wizard-step final-step">
+              <h3 class="step-heading">Finalize Registration</h3>
+              <p class="step-copy">Accept platform policies and submit your onboarding request for review.</p>
+
+              <label class="terms-box">
+                <input type="checkbox" formControlName="termsAccepted">
+                <span>
+                  I agree to the Terms of Service, Privacy Policy, ecosystem participation rules, confidentiality policies, and organization verification process.
+                </span>
+              </label>
+              @if (registerForm.get('termsAccepted')?.touched && registerForm.get('termsAccepted')?.errors?.['required']) {
+                <span class="validation-error">You must accept the terms to continue</span>
+              }
+
+              <div class="pending-box">
+                Your organization account will remain under verification review until documents are validated by platform administrators.
+              </div>
+
+              <div class="wizard-actions">
+                <button type="button" class="back-link" (click)="prevStep()">Back</button>
+                <button type="submit" class="auth-btn inline-btn" [disabled]="registerForm.invalid || isLoading()">
+                  {{ isLoading() ? 'Submitting...' : 'Submit Request' }}
+                </button>
+              </div>
+            </div>
+          }
+        </form>
+
+        <div class="auth-footer">
+          Already registered?
+          <a routerLink="/auth/login">Access Platform</a>
+        </div>
+      }
+    </div>
+  </div>
+</div>

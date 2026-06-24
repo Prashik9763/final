@@ -1,0 +1,72 @@
+<section class="buyer-orders">
+  <div class="page-header">
+    <h1 class="page-title">Order History</h1>
+    <p class="page-subtitle">Review your orders and track the latest fulfillment progress.</p>
+  </div>
+
+  <p class="error-banner" *ngIf="error()">{{ error() }}</p>
+
+  <div class="orders-layout" *ngIf="orders().length; else emptyOrders">
+    <aside class="orders-list">
+      <button
+        type="button"
+        class="order-card"
+        *ngFor="let order of orders()"
+        [class.active]="selectedOrder()?.orderId === order.orderId"
+        (click)="openOrder(order)"
+      >
+        <span class="order-number">{{ order.orderNumber }}</span>
+        <strong>{{ order.chipName }}</strong>
+        <span>{{ order.totalAmount | currency:'USD' }}</span>
+      </button>
+    </aside>
+
+    <article class="order-detail" *ngIf="selectedOrder() as order">
+      <div class="detail-header">
+        <div>
+          <h2>{{ order.chipName }}</h2>
+          <p>{{ order.buyerCompanyName }} · {{ order.distributorCompanyName }}</p>
+        </div>
+        <span class="status-badge">{{ order.currentStatus | titlecase }}</span>
+      </div>
+
+      <div class="detail-grid">
+        <div><span>Order Number</span><strong>{{ order.orderNumber }}</strong></div>
+        <div><span>Quantity</span><strong>{{ order.quantity }}</strong></div>
+        <div><span>Unit Price</span><strong>{{ order.unitPrice | currency:'USD' }}</strong></div>
+        <div><span>Total Amount</span><strong>{{ order.totalAmount | currency:'USD' }}</strong></div>
+        <div><span>Order Date</span><strong>{{ order.orderDate | date:'mediumDate' }}</strong></div>
+        <div><span>Tracking Number</span><strong>{{ order.trackingNumber || 'Pending' }}</strong></div>
+      </div>
+
+      <div class="timeline">
+        <h3>Tracking Timeline</h3>
+        <div class="timeline-list">
+          <div class="timeline-step" *ngFor="let step of statusSteps(order)" [class.complete]="step.complete">
+            <span class="timeline-dot"></span>
+            <div>
+              <strong>{{ step.label }}</strong>
+              <p *ngIf="step.complete">Current order progress</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="updates">
+        <h3>Shipment Updates</h3>
+        <div class="update-card" *ngFor="let update of tracking()">
+          <strong>{{ update.trackingStatus | titlecase }}</strong>
+          <div>{{ update.location || 'Location pending' }}</div>
+          <small>{{ update.updatedAt | date:'medium' }}</small>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <ng-template #emptyOrders>
+    <div class="empty-state">
+      <div class="section-title">No Orders Yet</div>
+      <p class="page-subtitle">Once you place an order from the marketplace, it will appear here with live tracking updates.</p>
+    </div>
+  </ng-template>
+</section>

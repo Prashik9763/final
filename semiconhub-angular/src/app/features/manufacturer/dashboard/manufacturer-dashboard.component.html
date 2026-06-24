@@ -1,0 +1,263 @@
+<section class="manufacturer-page" [class.manufacturer-admin-shell]="mode() === 'admin'">
+  <ng-container *ngIf="mode() === 'admin'; else roleDashboard">
+    <header class="admin-greeting">
+      <p>Good Morning, <span>{{ greetingName() }}!</span> 👋</p>
+      <h1>Manufacturer Admin Dashboard</h1>
+      <small>Monitor departments, users, and semiconductor operations.</small>
+    </header>
+
+    <div class="loading" *ngIf="loading()">Loading dashboard data...</div>
+    <div class="error" *ngIf="error()">{{ error() }}</div>
+
+    <ng-container *ngIf="!loading() && metrics()">
+      <div class="admin-stat-grid">
+        <article class="admin-stat-card">
+          <span class="stat-art blue"><span class="material-icons">groups</span></span>
+          <div>
+            <p>Total Employees</p>
+            <strong>{{ totalEmployees() }}</strong>
+            <small>Across all departments</small>
+          </div>
+        </article>
+        <article class="admin-stat-card">
+          <span class="stat-art green"><span class="material-icons">person</span></span>
+          <div>
+            <p>Production Managers</p>
+            <strong>{{ productionManagerCount() }}</strong>
+            <small>Active managers</small>
+          </div>
+        </article>
+        <article class="admin-stat-card">
+          <span class="stat-art purple"><span class="material-icons">verified_user</span></span>
+          <div>
+            <p>Quality Inspectors</p>
+            <strong>{{ qualityInspectorCount() }}</strong>
+            <small>Ensuring quality</small>
+          </div>
+        </article>
+        <article class="admin-stat-card">
+          <span class="stat-art orange"><span class="material-icons">factory</span></span>
+          <div>
+            <p>Running Productions</p>
+            <strong>{{ activeBatchCount() }}</strong>
+            <small>In progress</small>
+          </div>
+        </article>
+      </div>
+
+      <div class="admin-main-grid">
+        <section class="admin-panel recent-panel">
+          <div class="admin-panel-header">
+            <h2><span class="mini-icon blue material-icons">schedule</span>Recent Activities</h2>
+            <button type="button" class="view-link" (click)="navigate('/manufacturer/admin/notifications')">View All <span class="material-icons">chevron_right</span></button>
+          </div>
+          <div class="activity-feed">
+            <div class="activity-row" *ngFor="let item of adminActivityCards()">
+              <span class="activity-icon" [ngClass]="item.tone"><span class="material-icons">{{ item.icon }}</span></span>
+              <span class="activity-dot"></span>
+              <strong>{{ item.text }}</strong>
+              <small>{{ item.time }}</small>
+            </div>
+            <p class="empty-state" *ngIf="!adminActivityCards().length">No live activity found for this manufacturer account yet.</p>
+          </div>
+        </section>
+
+        <section class="admin-panel production-card">
+          <div class="admin-panel-header">
+            <h2><span class="mini-icon purple material-icons">show_chart</span>Production Overview</h2>
+          </div>
+          <div class="admin-progress-block">
+            <div class="progress-title">
+              <span>Completed Production</span>
+              <strong class="success-text">{{ completedProductionRate() }}%</strong>
+            </div>
+            <div class="soft-track"><span class="green-bar" [style.width]="progressWidth(completedProductionRate())"></span></div>
+          </div>
+          <div class="admin-progress-block">
+            <div class="progress-title">
+              <span>Running Production</span>
+              <strong class="blue-text">{{ runningProductionRate() }}%</strong>
+            </div>
+            <div class="soft-track"><span class="blue-bar" [style.width]="progressWidth(runningProductionRate())"></span></div>
+          </div>
+          <div class="progress-note">
+            <span class="material-icons">info</span>
+            Good progress! Keep monitoring quality and production timelines.
+          </div>
+        </section>
+
+        <section class="admin-panel department-panel">
+          <div class="admin-panel-header">
+            <h2><span class="mini-icon blue material-icons">groups</span>Department Overview</h2>
+          </div>
+          <div class="department-list">
+            <div class="department-row" *ngFor="let department of departmentRows()">
+              <span class="department-icon" [ngClass]="department.tone"><span class="material-icons">{{ department.icon }}</span></span>
+              <div>
+                <strong>{{ department.name }}</strong>
+                <p>{{ department.description }}</p>
+              </div>
+              <div class="department-count">
+                <strong>{{ department.count }}</strong>
+                <span>{{ department.label }}</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="center-pill" (click)="navigate('/manufacturer/admin/users')">View All Departments <span class="material-icons">chevron_right</span></button>
+        </section>
+
+        <section class="admin-panel collaboration-panel">
+          <div class="admin-panel-header">
+            <h2><span class="mini-icon orange material-icons">groups_2</span>Collaboration Hub</h2>
+          </div>
+          <div class="collab-hero">
+            <div>
+              <h3>{{ adminCollaborationUpdate()?.title || 'Internal Team Update' }}</h3>
+              <p>{{ adminCollaborationUpdate()?.description || 'Production and Quality teams have no new collaboration alerts right now.' }}</p>
+            </div>
+            <div class="chat-art">
+              <span class="bubble blue-bubble">•••</span>
+              <span class="bubble orange-bubble">•••</span>
+            </div>
+          </div>
+          <div class="collab-footer">
+            <span>Stay connected and keep the teams aligned.</span>
+            <button type="button" (click)="navigate('/manufacturer/collaboration')">Go to Collaboration <span class="material-icons">chevron_right</span></button>
+          </div>
+        </section>
+      </div>
+    </ng-container>
+  </ng-container>
+
+  <ng-template #roleDashboard>
+    <header class="page-header">
+      <div>
+        <h1>{{ title() }}</h1>
+        <p>{{ subtitle() }}</p>
+      </div>
+    </header>
+
+    <div class="loading" *ngIf="loading()">Loading dashboard data...</div>
+    <div class="error" *ngIf="error()">{{ error() }}</div>
+
+    <ng-container *ngIf="!loading() && metrics()">
+      <div class="stats-grid" *ngIf="mode() === 'production'">
+        <article class="stat-card"><span>Running Batches</span><strong>{{ activeBatchCount() }}</strong></article>
+        <article class="stat-card"><span>Completed Batches</span><strong>{{ completedBatchCount() }}</strong></article>
+        <article class="stat-card"><span>Pending Requests</span><strong>{{ pendingRfqCount() }}</strong></article>
+        <article class="stat-card"><span>Production Efficiency</span><strong>{{ totalBatches.length ? ((completedBatchCount() / totalBatches.length) * 100 | number:'1.0-0') : 0 }}%</strong></article>
+      </div>
+
+      <div class="stats-grid" *ngIf="mode() === 'quality'">
+        <article class="stat-card"><span>Total Inspections</span><strong>{{ totalQcReports.length }}</strong></article>
+        <article class="stat-card"><span>Approved QC</span><strong>{{ passedQcCount() }}</strong></article>
+        <article class="stat-card"><span>Rejected QC</span><strong>{{ failedQcCount() }}</strong></article>
+        <article class="stat-card"><span>Pending Reviews</span><strong>{{ pendingQcCount() }}</strong></article>
+      </div>
+
+      <div class="stats-grid" *ngIf="mode() === 'sales'">
+        <article class="stat-card"><span>Total RFQs</span><strong>{{ totalRfqs.length }}</strong></article>
+        <article class="stat-card"><span>Approved RFQs</span><strong>{{ approvedRfqCount() }}</strong></article>
+        <article class="stat-card"><span>Rejected RFQs</span><strong>{{ rejectedRfqCount() }}</strong></article>
+        <article class="stat-card"><span>Pending RFQs</span><strong>{{ pendingRfqCount() }}</strong></article>
+      </div>
+
+    <div class="split-grid">
+      <section class="panel">
+        <h2>{{ mode() === 'sales' ? 'Recent RFQs' : mode() === 'quality' ? 'Recent QC Activities' : 'Recent Activities' }}</h2>
+        <ul class="activity-list">
+          <li *ngFor="let item of recentActivities()">{{ item }}</li>
+        </ul>
+        <p class="empty-state" *ngIf="!recentActivities().length">No live activity found for this manufacturer account yet.</p>
+      </section>
+
+      <section class="panel" *ngIf="mode() === 'production'">
+        <h2>Quick Actions</h2>
+        <div class="actions">
+          <button type="button" (click)="navigate('/manufacturer/production')">Create Batch</button>
+          <button type="button" class="secondary" (click)="navigate('/manufacturer/catalog')">Add Chip</button>
+          <button type="button" class="ghost" (click)="navigate('/manufacturer/production')">View Requests</button>
+        </div>
+      </section>
+
+      <section class="panel" *ngIf="mode() === 'quality'">
+        <h2>QC Summary</h2>
+        <div class="summary-list">
+          <div><span>Running Inspection</span><strong>{{ pendingQcCount() }}</strong></div>
+          <div><span>Completed QC</span><strong>{{ passedQcCount() }}</strong></div>
+          <div><span>Failed QC</span><strong>{{ failedQcCount() }}</strong></div>
+        </div>
+        <div class="actions">
+          <button type="button" (click)="navigate('/manufacturer/quality/production-overview')">View Production Batches</button>
+          <button type="button" class="secondary" (click)="navigate('/manufacturer/quality')">Generate QC Report</button>
+        </div>
+      </section>
+
+      <section class="panel" *ngIf="mode() === 'sales'">
+        <h2>Quick Actions</h2>
+        <div class="actions">
+          <button type="button" (click)="navigate('/manufacturer/rfqs')">View RFQs</button>
+          <button type="button" class="secondary" (click)="navigate('/manufacturer/rfqs')">Feasibility Review</button>
+        </div>
+        <div class="card-list">
+          <article class="card-item" *ngFor="let rfq of totalRfqs.slice(0, 3); trackBy: trackByRfq">
+            <h4>{{ rfq.requirementTitle || rfq.rfqId }}</h4>
+            <p>{{ rfq.buyerCompanyName }}</p>
+            <span class="badge" [class.success]="rfq.status === 'APPROVED'" [class.warn]="rfq.status === 'PENDING'" [class.danger]="rfq.status === 'REJECTED'">{{ rfq.status }}</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel" *ngIf="mode() === 'admin'">
+        <h2>Production Overview</h2>
+        <div class="progress-stack">
+          <div>
+            <div class="progress-label">
+              <span>Completed Production</span>
+              <span>{{ completedProductionRate() }}%</span>
+            </div>
+            <div class="progress-track">
+              <span class="progress-fill success" [style.width]="progressWidth(completedProductionRate())"></span>
+            </div>
+          </div>
+          <div>
+            <div class="progress-label">
+              <span>Running Production</span>
+              <span>{{ runningProductionRate() }}%</span>
+            </div>
+            <div class="progress-track">
+              <span class="progress-fill accent" [style.width]="progressWidth(runningProductionRate())"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" *ngIf="mode() === 'admin'">
+        <h2>Department Overview</h2>
+        <div class="summary-list">
+          <div><span>Production Department</span><strong>{{ productionManagerCount() }} employees</strong></div>
+          <div><span>Sales &amp; Management</span><strong>{{ salesCoordinatorCount() }} active accounts</strong></div>
+          <div><span>Quality Inspection</span><strong>{{ qualityInspectorCount() }} employees</strong></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" *ngIf="mode() === 'admin'">
+      <h2>Collaboration Hub</h2>
+      <div class="collaboration-highlight" *ngIf="adminCollaborationUpdate() as update; else noLiveNotifications">
+        <h3>{{ update.title }}</h3>
+        <p>{{ update.description }}</p>
+      </div>
+      <ng-template #noLiveNotifications>
+        <p class="empty-state">No live notifications found for this manufacturer account yet.</p>
+      </ng-template>
+      <div class="card-list">
+        <article class="card-item" *ngFor="let item of notifications.slice(0, 4); trackBy: trackByNotification">
+          <h4>{{ item.title }}</h4>
+          <p>{{ item.description }}</p>
+        </article>
+      </div>
+    </section>
+  </ng-container>
+  </ng-template>
+</section>

@@ -1,0 +1,74 @@
+<section class="notifications-shell">
+  <header class="notifications-header">
+    <div class="header-copy">
+      <div class="page-kicker">Notifications</div>
+      <p class="page-subtitle">
+        Stay updated with order changes, shipment alerts, unread items and system activity.
+      </p>
+    </div>
+  </header>
+
+  <div class="toolbar-card">
+    <div class="notification-tabs" aria-label="Notification filters">
+      <button type="button" class="tab-btn" [class.active]="activeTab() === 'all'" (click)="setTab('all')">All Notifications</button>
+      <button type="button" class="tab-btn" [class.active]="activeTab() === 'orders'" (click)="setTab('orders')">Orders</button>
+      <!-- <button type="button" class="tab-btn" [class.active]="activeTab() === 'shipments'" (click)="setTab('shipments')">Shipments</button> -->
+      <button type="button" class="tab-btn" [class.active]="activeTab() === 'system'" (click)="setTab('system')">System</button>
+      <button type="button" class="tab-btn" [class.active]="activeTab() === 'unread'" (click)="setTab('unread')">Unread</button>
+    </div>
+
+    <div class="toolbar-actions">
+      <label class="search-shell">
+        <span class="material-icons">search</span>
+        <input
+          type="text"
+          placeholder="Search notifications..."
+          [value]="searchTerm()"
+          (input)="setSearch(($any($event.target)).value)"
+        />
+      </label>
+    </div>
+  </div>
+
+  <div class="notification-list" *ngIf="filteredNotifications().length; else emptyNotifications">
+    <button
+      type="button"
+      class="notification-row"
+      *ngFor="let notification of filteredNotifications()"
+      [class.unread]="!notification.isRead"
+      [class.read]="notification.isRead"
+      (click)="openNotification(notification)"
+    >
+      <div class="notification-marker" [ngClass]="categoryTone(notification)">
+        <span class="material-icons">{{ categoryIcon(notification) }}</span>
+      </div>
+
+      <div class="notification-body">
+        <div class="notification-head">
+          <div class="notification-copy">
+            <h3>{{ notification.title }}</h3>
+            <p>{{ notification.description }}</p>
+          </div>
+
+          <span class="status-badge" [class.is-read]="notification.isRead">
+            {{ statusLabel(notification) }}
+          </span>
+        </div>
+
+        <div class="notification-footer">
+          <span class="category-pill">{{ categoryLabel(notification) }}</span>
+          <span class="meta-time">{{ relativeTime(notification) }}</span>
+        </div>
+      </div>
+
+      <span class="material-icons chevron-icon">chevron_right</span>
+    </button>
+  </div>
+
+  <ng-template #emptyNotifications>
+    <div class="empty-state">
+      <div class="section-title">No Notifications</div>
+      <p class="page-subtitle">Distributor notifications will appear here once orders and shipments are active.</p>
+    </div>
+  </ng-template>
+</section>

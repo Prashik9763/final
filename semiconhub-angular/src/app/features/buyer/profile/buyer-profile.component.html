@@ -1,0 +1,13 @@
+<section class="buyer-page">
+  <div class="page-header"><div><h1>Buyer Profile</h1><p>Maintain personal account details used across the buyer workspace.</p></div></div>
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+  <p class="success" *ngIf="success()">{{ success() }}</p>
+  <div class="panel">
+    <form class="form-grid" [formGroup]="form" (ngSubmit)="save()">
+      <input formControlName="fullName" placeholder="Full name" />
+      <input formControlName="phoneNumber" placeholder="Phone number" />
+      <select formControlName="status"><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option></select>
+      <button type="submit">Save Buyer Profile</button>
+    </form>
+  </div>
+</section>

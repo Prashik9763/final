@@ -1,0 +1,69 @@
+<section class="wishlist-page">
+  <div class="wishlist-hero">
+    <div>
+      <p class="eyebrow">Saved for later</p>
+      <h1>Wishlist</h1>
+      <p class="subtitle">All chips you saved from the marketplace are collected here for quick access and comparison.</p>
+    </div>
+
+    <div class="hero-actions">
+      <div class="count-pill">
+        <span>{{ wishlistService.count() }}</span>
+        <small>Saved chips</small>
+      </div>
+      <button type="button" class="browse-btn" (click)="openMarketplace()">
+        <span class="material-icons" aria-hidden="true">storefront</span>
+        Browse more
+      </button>
+    </div>
+  </div>
+
+  @if (items().length) {
+    <div class="wishlist-grid">
+      @for (chip of items(); track trackItem($index, chip)) {
+        <article class="wishlist-card">
+          <div class="wishlist-image-wrap">
+            <img [src]="productImageUrl(chip)" [alt]="chip.chipName" />
+            <button type="button" class="remove-floating-btn" (click)="remove(chip)" aria-label="Remove from wishlist">
+              <span class="material-icons" aria-hidden="true">close</span>
+            </button>
+          </div>
+
+          <div class="wishlist-body">
+            <div class="wishlist-top">
+              <div>
+                <h2>{{ chip.chipName }}</h2>
+                <p>{{ chip.manufacturerCompanyName }}</p>
+              </div>
+              <span class="wishlist-price">{{ chip.price | currency:'USD':'symbol':'1.2-2' }}</span>
+            </div>
+
+            <div class="wishlist-meta">
+              <span>Stock {{ chip.stockQuantity || 0 }}</span>
+              <span>{{ chip.moq || 1 }} MOQ</span>
+              <span>{{ chip.leadTime || 'TBD' }}</span>
+            </div>
+
+            <div class="wishlist-actions">
+              <button type="button" class="action-btn primary-btn" (click)="buyChip(chip)">
+                <span class="material-icons" aria-hidden="true">shopping_bag</span>
+                <span>Buy</span>
+              </button>
+              <button type="button" class="action-btn secondary-btn" (click)="openRfq(chip)">
+                <span class="material-icons" aria-hidden="true">request_quote</span>
+                <span>RFQ</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="empty-wishlist">
+      <span class="material-icons" aria-hidden="true">favorite_border</span>
+      <h2>No saved chips yet</h2>
+      <p>Use the heart icon on any chip card to add it here for future reference.</p>
+      <button type="button" class="browse-btn" (click)="openMarketplace()">Go to marketplace</button>
+    </div>
+  }
+</section>

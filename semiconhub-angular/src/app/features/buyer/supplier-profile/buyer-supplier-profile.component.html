@@ -1,0 +1,16 @@
+<section class="buyer-page">
+  <div class="page-header">
+    <div><h1>Supplier Profile</h1><p>Review company credentials and contact information.</p></div>
+    <a class="inline-link" routerLink="/buyer/suppliers">Back to Suppliers</a>
+  </div>
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+  <div class="panel" *ngIf="company() as item">
+    <p><strong>Name:</strong> {{ item.companyName }}</p>
+    <p><strong>Type:</strong> {{ item.companyType }}</p>
+    <p><strong>Industry:</strong> {{ item.industry }}</p>
+    <p><strong>Email:</strong> {{ item.email }}</p>
+    <p><strong>Contact:</strong> {{ item.contactNumber }}</p>
+    <p><strong>Address:</strong> {{ item.address }}, {{ item.country }}</p>
+    <p><strong>Status:</strong> {{ item.status }}</p>
+  </div>
+</section>

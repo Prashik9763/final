@@ -1,0 +1,186 @@
+<section class="distributor-dashboard">
+  <header class="dashboard-header">
+    <div>
+      <h1 class="page-title">Distributor Dashboard</h1>
+      <p class="page-subtitle">Real-time overview of your business operations and performance.</p>
+    </div>
+
+    <div class="dashboard-actions">
+      <label class="period-select">
+        <span class="material-icons">calendar_month</span>
+        <select [value]="period()" (change)="setPeriod(($any($event.target)).value)">
+          <option value="7d">Jun 17 - Jun 23, 2026</option>
+          <option value="30d">Last 30 Days</option>
+          <option value="90d">Last 90 Days</option>
+        </select>
+      </label>
+
+      <button type="button" class="btn btn-secondary export-btn" (click)="exportAnalytics()">
+        <span class="material-icons">download</span>
+        <span>Export Report</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="stats-grid dashboard-kpis">
+    <article class="stat-card kpi-card" [ngClass]="'tone-' + card.tone" *ngFor="let card of kpiCards()">
+      <div class="kpi-icon">
+        <span class="material-icons">{{ card.icon }}</span>
+      </div>
+      <div class="kpi-copy">
+        <div class="stat-title">{{ card.label }}</div>
+        <div class="stat-value">{{ card.value }}</div>
+        <div class="kpi-trend">{{ card.description }}</div>
+      </div>
+      <svg class="kpi-spark" viewBox="0 0 100 50" preserveAspectRatio="none">
+        <path [attr.d]="chartAreaPath()" class="spark-area"></path>
+        <path [attr.d]="chartPath()" class="spark-line"></path>
+      </svg>
+    </article>
+  </div>
+
+  <div class="dashboard-grid">
+    <section class="panel inventory-panel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Live Inventory Snapshot</h2>
+          <p class="section-subtitle">Latest inventory rows returned by the backend.</p>
+        </div>
+      </div>
+
+      <div class="table-wrapper" *ngIf="inventoryPreview().length; else emptyInventory">
+        <table class="dashboard-table">
+          <thead>
+            <tr>
+              <th>Chip</th>
+              <th>Distributor Company</th>
+              <th>Stock</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of inventoryPreview()">
+              <td>
+                <div class="chip-cell">
+                  <div class="chip-thumb">{{ item.chipName.charAt(0) }}</div>
+                  <div>
+                    <strong>{{ item.chipName }}</strong>
+                    <div class="meta-line">SOC</div>
+                  </div>
+                </div>
+              </td>
+              <td>{{ item.distributorCompanyName }}</td>
+              <td>
+                <strong>{{ item.stock }}</strong>
+                <div class="meta-line">Units</div>
+              </td>
+              <td>
+                <span class="status-pill" [ngClass]="inventoryStatusClass(item.status)">{{ item.status }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <a class="view-all-link" routerLink="/distributor/inventory">View all inventory <span class="material-icons">arrow_right_alt</span></a>
+
+      <ng-template #emptyInventory>
+        <div class="empty-state compact">
+          <div class="section-title">No inventory records yet</div>
+          <p class="page-subtitle">Once the backend returns inventory data, it will appear here automatically.</p>
+        </div>
+      </ng-template>
+    </section>
+
+    <section class="panel value-panel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Inventory Value Overview</h2>
+          <p class="section-subtitle">Calculated from live stock and price data.</p>
+        </div>
+        <button type="button" class="mini-btn">Last 7 Days</button>
+      </div>
+
+      <div class="value-layout">
+        <div class="value-copy">
+          <div class="value-amount">{{ formatCurrency(inventoryValue()) }}</div>
+          <div class="value-label">Total Inventory Value</div>
+        </div>
+
+        <svg class="value-chart" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="inventoryFill" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#e9d5ff"></stop>
+              <stop offset="100%" stop-color="#f8f5ff"></stop>
+            </linearGradient>
+          </defs>
+          <path [attr.d]="chartAreaPath()" fill="url(#inventoryFill)" class="chart-area"></path>
+          <path [attr.d]="chartPath()" class="chart-line inventory-line"></path>
+          <g class="chart-points">
+            <circle *ngFor="let point of chartPoints()" [attr.cx]="point.x" [attr.cy]="point.y" r="1.05"></circle>
+          </g>
+        </svg>
+      </div>
+
+        <div class="chart-axis">
+          <span *ngFor="let point of chartLabels()">{{ point.label }}</span>
+        </div>
+    </section>
+  </div>
+
+  <div class="dashboard-grid lower-grid">
+    <section class="panel summary-panel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Operational Summary</h2>
+          <p class="section-subtitle">Derived from the current backend snapshot.</p>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <article class="summary-card" [ngClass]="'summary-' + item.tone" *ngFor="let item of operationalSummary()">
+          <span class="summary-icon"><span class="material-icons">{{ item.icon }}</span></span>
+          <div class="summary-label">{{ item.label }}</div>
+          <strong>{{ item.value }}</strong>
+          <p>{{ item.description }}</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel activity-panel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Recent Activity</h2>
+          <p class="section-subtitle">Recent system events and updates.</p>
+        </div>
+        <button type="button" class="mini-btn">View All</button>
+      </div>
+
+      <div class="activity-list" *ngIf="recentActivity().length; else emptyActivity">
+        <article class="activity-item" *ngFor="let item of recentActivity()">
+          <span class="activity-icon">
+            <span class="material-icons">{{ item.icon }}</span>
+          </span>
+          <div class="activity-copy">
+            <strong>{{ item.title }}</strong>
+            <p>{{ item.description }}</p>
+          </div>
+          <small>{{ item.time }}</small>
+        </article>
+      </div>
+
+      <ng-template #emptyActivity>
+        <div class="empty-state compact">
+          <div class="section-title">No Recent Activity</div>
+          <p class="page-subtitle">Activity derived from notifications or orders will appear here automatically.</p>
+        </div>
+      </ng-template>
+    </section>
+  </div>
+
+  <footer class="dashboard-footer">
+    <span class="material-icons">info</span>
+    <span>All data is updated in real-time. Last synced: {{ lastSyncedAt | date:'MMM d, y h:mm a' }}</span>
+    <span class="material-icons refresh-icon">refresh</span>
+  </footer>
+</section>

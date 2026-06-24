@@ -1,0 +1,77 @@
+<h1 class="page-title">Incoming Semiconductor RFQs</h1>
+
+<p class="page-subtitle">
+  Review sourcing requests, evaluate feasibility, and coordinate semiconductor procurement workflows.
+</p>
+
+<div class="rfq-stats-grid">
+  <div class="stat-card kpi-card">
+    <div class="stat-title">Pending RFQs</div>
+    <div class="stat-value">{{ pendingCount() }}</div>
+    <div class="kpi-trend kpi-positive">Live backend records</div>
+  </div>
+  <div class="stat-card kpi-card">
+    <div class="stat-title">Approved RFQs</div>
+    <div class="stat-value">{{ approvedCount() }}</div>
+    <div class="kpi-trend kpi-positive">Updated from the database</div>
+  </div>
+  <div class="stat-card kpi-card">
+    <div class="stat-title">Rejected RFQs</div>
+    <div class="stat-value">{{ rejectedCount() }}</div>
+    <div class="kpi-trend kpi-negative">Live RFQ status totals</div>
+  </div>
+  <div class="stat-card kpi-card">
+    <div class="stat-title">High Priority</div>
+    <div class="stat-value">{{ highPriorityCount() }}</div>
+    <div class="kpi-trend kpi-positive">Derived from current RFQs</div>
+  </div>
+</div>
+
+<div class="alert alert-warning">
+  <div class="alert-icon">!</div>
+  <div>
+    <div class="alert-title">Urgent RFQ Escalation</div>
+    <div class="alert-description">
+      {{ highPriorityCount() }} semiconductor sourcing requests require immediate distributor coordination.
+    </div>
+  </div>
+</div>
+
+<div class="action-toolbar">
+  <div class="toolbar-left">
+    <input class="search-input" placeholder="Search RFQs..." (input)="setSearch(($any($event.target)).value)">
+  </div>
+</div>
+
+<div class="rfq-grid" *ngIf="paginatedRfqs().length; else emptyRfqs">
+  <div class="rfq-card" *ngFor="let rfq of paginatedRfqs(); trackBy: trackByRfq" [ngClass]="'priority-' + rfq.priority.toLowerCase()">
+    <div class="rfq-header">
+      <div>
+        <h3>{{ rfq.requirementTitle }}</h3>
+        <p>{{ rfq.buyerCompany }}</p>
+      </div>
+      <span class="status-pill" [ngClass]="getStatusClass(rfq.status)">{{ rfq.status }}</span>
+    </div>
+    <div class="rfq-meta">
+      <div><span>Type</span><strong>{{ rfq.rfqType }}</strong></div>
+      <div><span>Priority</span><strong>{{ rfq.priority }}</strong></div>
+    </div>
+    <div class="rfq-actions">
+      <button class="btn btn-success btn-full" type="button" (click)="updateStatus(rfq.id, 'Approved')">Approve</button>
+      <button class="btn btn-danger btn-full" type="button" (click)="updateStatus(rfq.id, 'Rejected')">Reject</button>
+    </div>
+  </div>
+</div>
+
+<div class="pagination-container" *ngIf="totalPages() > 1">
+  <button class="pagination-btn" *ngFor="let page of pageNumbers()" [class.active-page]="page === currentPage()" (click)="changePage(page)">
+    {{ page }}
+  </button>
+</div>
+
+<ng-template #emptyRfqs>
+  <div class="empty-state">
+    <div class="section-title">No RFQs Found</div>
+    <p class="page-subtitle">RFQ workflows will appear here.</p>
+  </div>
+</ng-template>

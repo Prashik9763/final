@@ -1,0 +1,54 @@
+﻿<section class="manufacturer-page">
+  <div class="page-header">
+    <div>
+      <h1>Production Requests</h1>
+      <p>Review incoming manufacturing requests from the live RFQ and requirement records.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Incoming Production Requests</h2>
+    <p class="loading" *ngIf="loading()">Loading production requests...</p>
+    <p class="empty-state" *ngIf="!loading() && !visibleRequestRows().length">No incoming production requests found.</p>
+
+    <table *ngIf="!loading() && visibleRequestRows().length">
+      <thead>
+        <tr>
+          <th>Request ID</th>
+          <th>Buyer</th>
+          <th>Chip Type</th>
+          <th>Quantity</th>
+          <th>Production Team</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let request of visibleRequestRows(); trackBy: trackByRequestId">
+          <td>{{ requestCode(request.requestId) }}</td>
+          <td>{{ request.buyer }}</td>
+          <td>{{ request.chipType }}</td>
+          <td>{{ request.quantity === null ? '-' : (request.quantity | number) }}</td>
+          <td>{{ request.productionTeam }}</td>
+          <td>
+            <span
+              class="request-status"
+              [class.pending-status]="request.status === 'Pending'"
+              [class.accepted-status]="request.status === 'Accepted'"
+              [class.rejected-status]="request.status === 'Rejected'">
+              {{ request.status }}
+            </span>
+          </td>
+          <td class="actions">
+            <button type="button" class="action-icon approve" title="Accept Request" aria-label="Accept request" (click)="approveRequest(request)"><span class="material-icons" aria-hidden="true">check</span></button>
+            <button type="button" class="action-icon reject" title="Reject Request" aria-label="Reject request" (click)="rejectRequest(request)"><span class="material-icons" aria-hidden="true">close</span></button>
+            <button type="button" class="action-icon create" title="Create Batch" aria-label="Create batch" (click)="createBatch(request)"><span class="material-icons" aria-hidden="true">add_circle</span></button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="success" *ngIf="success()">{{ success() }}</p>
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+</section>

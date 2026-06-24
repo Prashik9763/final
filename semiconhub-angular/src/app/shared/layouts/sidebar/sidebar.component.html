@@ -1,0 +1,21 @@
+<div class="sidebar">
+  <div class="sidebar-logo">
+    SemiconHub
+  </div>
+
+  <nav class="sidebar-nav">
+    @for (item of menuItems(); track item.route) {
+      <a [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="sidebar-link">
+        <span class="material-icons sidebar-icon">{{ item.icon }}</span>
+        <span>{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+
+  <div class="sidebar-bottom">
+    <button (click)="logout()" class="logout-btn">
+      <span class="material-icons" style="vertical-align: middle; margin-right: 8px;">logout</span>
+      Logout
+    </button>
+  </div>
+</div>

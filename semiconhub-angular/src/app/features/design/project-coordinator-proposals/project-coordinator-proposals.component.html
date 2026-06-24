@@ -1,0 +1,104 @@
+<section class="design-page">
+  <header class="page-header">
+    <div>
+      <h1>Proposal Management</h1>
+      <p>Review live design proposals, filter the queue, and update proposal status from the coordinator workspace.</p>
+    </div>
+  </header>
+
+  <div class="stats-grid">
+    <article class="stats-card">
+      <h3>Total Proposals</h3>
+      <p class="value">{{ totalProposals() }}</p>
+      <p>All submitted proposals</p>
+    </article>
+    <article class="stats-card">
+      <h3>Approved</h3>
+      <p class="value">{{ approvedCount() }}</p>
+      <p>Buyer approved proposals</p>
+    </article>
+    <article class="stats-card">
+      <h3>Pending Review</h3>
+      <p class="value">{{ pendingCount() }}</p>
+      <p>Awaiting coordinator review</p>
+    </article>
+    <article class="stats-card">
+      <h3>Rejected</h3>
+      <p class="value">{{ rejectedCount() }}</p>
+      <p>Rejected feasibility proposals</p>
+    </article>
+  </div>
+
+  <div class="table-card">
+    <div class="section-header">
+      <h2>Recent Proposals</h2>
+      <div class="actions">
+        <div class="search-box">
+          <input #searchBox type="text" placeholder="Search proposals..." (input)="updateSearch(searchBox.value)" />
+        </div>
+      </div>
+    </div>
+
+    @if (success()) {
+      <p class="success">{{ success() }}</p>
+    }
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    @if (loading()) {
+      <p class="message">Loading proposals...</p>
+    } @else {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th (click)="sortBy('proposalId')">Proposal ID</th>
+              <th (click)="sortBy('proposalTitle')">Buyer / Proposal</th>
+              <th>Engineer</th>
+              <th (click)="sortBy('estimatedBudget')">Estimated Cost</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (proposal of proposals(); track trackByProposal($index, proposal)) {
+              <tr>
+                <td>{{ proposal.proposalId }}</td>
+                <td>{{ proposal.proposalTitle }}</td>
+                <td>{{ proposal.designerName || 'Design Engineer' }}</td>
+                <td>{{ proposal.estimatedBudget | currency }}</td>
+                <td><span class="status" [ngClass]="statusClass(proposal.proposalStatus)">{{ proposal.proposalStatus }}</span></td>
+                <td>
+                  <div class="actions">
+                    <button class="action-icon approve" type="button" aria-label="Approve proposal" title="Approve" (click)="updateStatus(proposal, 'APPROVED')">
+                      <span class="material-icons" aria-hidden="true">check_circle</span>
+                    </button>
+                    <button class="action-icon neutral" type="button" aria-label="Review proposal" title="Review" (click)="updateStatus(proposal, 'UNDER_REVIEW')">
+                      <span class="material-icons" aria-hidden="true">rate_review</span>
+                    </button>
+                    <button class="action-icon reject" type="button" aria-label="Reject proposal" title="Reject" (click)="updateStatus(proposal, 'REJECTED')">
+                      <span class="material-icons" aria-hidden="true">cancel</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6">No proposals found for the current filter.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <div class="pagination">
+      <button class="pager-arrow" type="button" aria-label="Previous page" (click)="goToPage(-1)" [disabled]="query().page === 0">&lsaquo;</button>
+      <span class="pager-current">{{ query().page + 1 }} / {{ totalPages() || 1 }}</span>
+      <button class="pager-arrow" type="button" aria-label="Next page" (click)="goToPage(1)" [disabled]="query().page + 1 >= (totalPages() || 1)">&rsaquo;</button>
+    </div>
+  </div>
+</section>
+
+

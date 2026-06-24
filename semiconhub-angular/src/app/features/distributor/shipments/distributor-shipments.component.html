@@ -1,0 +1,40 @@
+<h1 class="page-title">Semiconductor Logistics Tracking</h1>
+
+<p class="page-subtitle">
+  Monitor shipment movement, regional delivery and logistics workflow operations.
+</p>
+
+<div class="shipment-grid" *ngIf="hasShipments(); else emptyShipments">
+  <div class="shipment-card" *ngFor="let shipment of shipments()">
+    <div class="shipment-top">
+      <div>
+        <h3 class="shipment-chip">{{ shipment.trackingNumber }}</h3>
+        <p class="shipment-buyer">{{ shipment.logisticsPartner }}</p>
+      </div>
+      <span class="status-pill" [ngClass]="getShipmentStatus(shipment.status)">{{ shipment.status }}</span>
+    </div>
+
+      <div class="shipment-details">
+        <div class="shipment-item">
+        <span>Order</span>
+        <strong>{{ shipment.orderNumber || shipment.orderId || shipment.id }}</strong>
+        </div>
+      <div class="shipment-item">
+        <span>Shipped</span>
+        <strong>{{ shipment.shippedAt }}</strong>
+      </div>
+    </div>
+
+    <div class="shipment-actions">
+      <button class="btn btn-primary" type="button">View Details</button>
+      <button class="btn btn-danger" type="button" (click)="deleteShipment(shipment.id)">Remove</button>
+    </div>
+  </div>
+</div>
+
+<ng-template #emptyShipments>
+  <div class="empty-state">
+    <div class="section-title">No Shipments Found</div>
+    <p class="page-subtitle">Shipment workflow cards will appear here.</p>
+  </div>
+</ng-template>

@@ -1,0 +1,43 @@
+<section class="manufacturer-page">
+  <div class="page-header">
+    <div>
+      <h1>Inventory Visibility</h1>
+      <p>Manufacturer inventory uses the live distributor inventory APIs in read-only mode so manufacturing teams can review downstream stock, adjustments, and warehouse history without duplicating backend contracts.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="summary-grid">
+      <div class="stat-card"><strong>{{ inventory().length }}</strong><span>inventory rows loaded</span></div>
+    </div>
+    <p class="error" *ngIf="error()">{{ error() }}</p>
+  </div>
+
+  <div class="panel">
+    <h2>Inventory List</h2>
+    <p class="loading" *ngIf="loading()">Loading inventory...</p>
+    <table *ngIf="!loading() && inventory().length">
+      <thead>
+        <tr>
+          <th>Chip</th>
+          <th>Distributor</th>
+          <th>Warehouse</th>
+          <th>Quantity</th>
+          <th>Unit Price</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of inventory()">
+          <td>{{ row.chipName }}</td>
+          <td>{{ row.distributorCompanyName }}</td>
+          <td>{{ row.warehouseLocation || '-' }}</td>
+          <td>{{ row.quantity }}</td>
+          <td>{{ row.unitPrice | currency:'USD' }}</td>
+          <td><span class="badge">{{ row.inventoryStatus }}</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="empty-state" *ngIf="!loading() && !inventory().length">No inventory records are currently visible.</p>
+  </div>
+</section>

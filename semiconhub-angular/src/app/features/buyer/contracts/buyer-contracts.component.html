@@ -1,0 +1,160 @@
+<section class="buyer-page">
+  <div class="page-header">
+    <div>
+      <h1>Contracts</h1>
+      <p>Create contract requests from approved RFQs or directly for design houses, then manage the live contract pipeline.</p>
+    </div>
+  </div>
+
+  <div class="summary-grid">
+    <article class="summary-card"><span>Total</span><strong>{{ totalContracts() }}</strong></article>
+    <article class="summary-card"><span>Active</span><strong>{{ activeContracts() }}</strong></article>
+    <article class="summary-card"><span>Pending</span><strong>{{ pendingContracts() }}</strong></article>
+    <article class="summary-card"><span>Completed</span><strong>{{ completedContracts() }}</strong></article>
+  </div>
+
+  <div class="contract-modal-backdrop" *ngIf="mode() === 'create'" (click)="closeCreateForm()">
+    <div class="contract-modal" (click)="$event.stopPropagation()">
+      <div class="panel-header modal-header">
+        <div>
+          <h2>Create Contract Request</h2>
+          <p>Choose a manufacturer RFQ or a design house, then submit the contract request.</p>
+        </div>
+        <button type="button" class="icon-action modal-close" (click)="closeCreateForm()" aria-label="Close contract form" title="Close">
+          <span class="material-icons" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="createContract()" class="form-grid">
+        <label>
+          Contract For
+          <select formControlName="targetType" (change)="onTargetTypeChange()">
+            <option value="MANUFACTURER">Manufacturer</option>
+            <option value="DESIGN_HOUSE">Design House</option>
+          </select>
+        </label>
+
+        <ng-container *ngIf="isManufacturerTarget()">
+          <label>
+            RFQ
+            <select formControlName="rfqId" (change)="onRfqChange()">
+              <option value="">Select RFQ</option>
+              <option *ngFor="let rfq of rfqs()" [value]="rfq.rfqId">{{ rfq.rfqId }} - {{ rfq.chipName || rfq.rfqType || rfq.requirementTitle }}</option>
+            </select>
+          </label>
+          <label>
+            Supplier
+            <input [value]="selectedSupplierName() || 'Select an RFQ'" readonly />
+          </label>
+        </ng-container>
+
+        <ng-container *ngIf="isDesignTarget()">
+          <label>
+            Design House
+            <select formControlName="supplierCompanyId" (change)="onDesignCompanyChange()">
+              <option value="">Select design company</option>
+              <option *ngFor="let company of designCompanies()" [value]="company.companyId">
+                {{ company.companyName }}
+              </option>
+            </select>
+          </label>
+          <label>
+            Supplier
+            <input [value]="selectedSupplierName() || 'Select a design house'" readonly />
+          </label>
+        </ng-container>
+
+        <label>
+          Status
+          <select formControlName="contractStatus">
+            <option value="DRAFT">Draft</option>
+            <option value="PENDING">Pending</option>
+            <option value="ACTIVE">Active</option>
+          </select>
+        </label>
+        <label>
+          Start Date
+          <input type="date" formControlName="startDate" />
+        </label>
+        <label>
+          End Date
+          <input type="date" formControlName="endDate" />
+        </label>
+        <p class="form-note wide" *ngIf="isDesignTarget()">RFQ is not required for design contracts.</p>
+        <p class="form-note wide" *ngIf="isManufacturerTarget() && selectedSupplierName()">Selected supplier: {{ selectedSupplierName() }}</p>
+        <div class="form-actions wide">
+          <button type="button" class="secondary cancel-action" [disabled]="saving()" (click)="closeCreateForm()">Cancel</button>
+          <button type="submit" [disabled]="saving()">{{ saving() ? 'Creating...' : 'Create Contract Request' }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+  <p class="success" *ngIf="success()">{{ success() }}</p>
+
+  <div class="panel" *ngIf="mode() === 'history'">
+    <div class="panel-header history-header">
+      <div>
+        <h2>Live Contract Records</h2>
+        <p>These records are fetched directly from the backend and update after every action.</p>
+      </div>
+      <div class="history-toolbar">
+        <label class="history-search">
+          <span class="material-icons" aria-hidden="true">search</span>
+          <input [value]="search()" (input)="search.set($any($event.target).value)" (keyup.enter)="load()" placeholder="Search contracts" />
+        </label>
+        <button type="button" class="icon-action create-action" (click)="openCreateForm()" aria-label="Create contract" title="Create contract">
+          <span class="material-icons" aria-hidden="true">add</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="table-wrap" *ngIf="!loading(); else loadingTpl">
+      <table>
+        <thead>
+          <tr>
+            <th>Contract ID</th>
+            <th>RFQ ID</th>
+            <th>Partner</th>
+            <th>Start</th>
+            <th>End</th>
+            <th>Status</th>
+            <th>Document</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let contract of filteredContracts()">
+            <td><span class="reference-code">{{ contractReference(contract.contractId, contract.contractNumber) }}</span></td>
+            <td>{{ contract.rfqId || '-' }}</td>
+            <td>{{ contract.supplierCompanyName }}</td>
+            <td>{{ contract.startDate || 'TBD' }}</td>
+            <td>{{ contract.endDate || 'TBD' }}</td>
+            <td><span class="status-badge" [ngClass]="statusClass(contract.contractStatus)">{{ contract.contractStatus }}</span></td>
+            <td>{{ contract.contractDocument || 'Not uploaded' }}</td>
+            <td class="actions">
+              <button type="button" class="icon-action view" *ngIf="statusClass(contract.contractStatus) === 'pending'" (click)="approve(contract.contractId)" aria-label="Approve" title="Approve">
+                <span class="material-icons" aria-hidden="true">check</span>
+              </button>
+              <button type="button" class="icon-action edit" *ngIf="statusClass(contract.contractStatus) === 'approved'" (click)="complete(contract.contractId)" aria-label="Complete" title="Complete">
+                <span class="material-icons" aria-hidden="true">task_alt</span>
+              </button>
+              <button type="button" class="icon-action upload" *ngIf="canUploadDocument(contract)" (click)="uploadContractDocument(contract)" aria-label="Upload signed document" title="Upload signed document">
+                <span class="material-icons" aria-hidden="true">upload_file</span>
+              </button>
+              <button type="button" class="icon-action chat" *ngIf="canChat(contract)" (click)="chatPartner(contract)" aria-label="Chat partner" title="Chat partner">
+                <span class="material-icons" aria-hidden="true">chat</span>
+              </button>
+              <button type="button" class="icon-action delete" *ngIf="statusClass(contract.contractStatus) !== 'rejected' && statusClass(contract.contractStatus) !== 'completed'" (click)="terminate(contract.contractId)" aria-label="Terminate" title="Terminate">
+                <span class="material-icons" aria-hidden="true">close</span>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <ng-template #loadingTpl><p class="loading">Loading contracts...</p></ng-template>
+</section>

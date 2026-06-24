@@ -1,0 +1,155 @@
+<div class="detail-page">
+  <div class="page-header">
+    <div>
+      <a class="back-link" routerLink="/admin/registrations">
+        <span class="material-icons">arrow_back</span>
+        <span>Back to queue</span>
+      </a>
+      <h1 class="page-title">Registration Review</h1>
+      <p class="page-subtitle">Inspect the organization profile, validate documents, and record your approval decision.</p>
+    </div>
+  </div>
+
+  <div class="notification error" *ngIf="errorMessage()">
+    <span class="material-icons">error_outline</span>
+    <p>{{ errorMessage() }}</p>
+  </div>
+
+  <div class="notification success" *ngIf="successMessage()">
+    <span class="material-icons">check_circle_outline</span>
+    <p>{{ successMessage() }}</p>
+  </div>
+
+  <div class="loading-card" *ngIf="isLoading()">
+    <div class="spinner"></div>
+  </div>
+
+  <ng-container *ngIf="detail() as registration">
+    <div class="summary-grid">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Registration Summary</h2>
+          <span class="status-pill" [ngClass]="getStatusClass(registration.status)">{{ registration.status }}</span>
+        </div>
+        <div class="detail-grid">
+          <div>
+            <label>Company Name</label>
+            <p>{{ registration.companyName }}</p>
+          </div>
+          <div>
+            <label>Company Type</label>
+            <p>{{ registration.companyType }}</p>
+          </div>
+          <div>
+            <label>Business Email</label>
+            <p>{{ registration.companyEmail }}</p>
+          </div>
+          <div>
+            <label>Website</label>
+            <p>{{ registration.companyWebsite || 'Not provided' }}</p>
+          </div>
+          <div>
+            <label>Country</label>
+            <p>{{ registration.companyCountry || 'Not provided' }}</p>
+          </div>
+          <div>
+            <label>GST / Registration Number</label>
+            <p>{{ registration.gstNumber || 'Not provided' }}</p>
+          </div>
+          <div>
+            <label>Submitted</label>
+            <p>{{ formatDate(registration.submittedAt) }}</p>
+          </div>
+          <div>
+            <label>Email Verified</label>
+            <p>{{ formatDate(registration.emailVerifiedAt) }}</p>
+          </div>
+          <div>
+            <label>Terms Accepted</label>
+            <p>{{ registration.termsAccepted ? 'Yes' : 'No' }}</p>
+          </div>
+          <div>
+            <label>Review Timestamp</label>
+            <p>{{ formatDate(registration.reviewedAt) }}</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Linked Account Status</h2>
+        </div>
+        <div class="detail-grid">
+          <div>
+            <label>Admin Name</label>
+            <p>{{ registration.adminFullName }}</p>
+          </div>
+          <div>
+            <label>Admin Role</label>
+            <p>{{ registration.adminRole }}</p>
+          </div>
+          <div>
+            <label>Phone Number</label>
+            <p>{{ registration.phoneNumber || 'Not provided' }}</p>
+          </div>
+          <div>
+            <label>Company Status</label>
+            <p>{{ registration.companyStatus || 'Not linked' }}</p>
+          </div>
+          <div>
+            <label>User Status</label>
+            <p>{{ registration.userStatus || 'Not linked' }}</p>
+          </div>
+          <div>
+            <label>Reviewed By</label>
+            <p>{{ registration.reviewedBy || 'Not reviewed yet' }}</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Uploaded Documents</h2>
+      </div>
+      <div class="documents-list" *ngIf="registration.documents.length; else noDocs">
+        <a class="document-card" *ngFor="let document of registration.documents" [href]="documentUrl(document.documentId)" target="_blank" rel="noopener noreferrer">
+          <div>
+            <strong>{{ document.documentName }}</strong>
+            <span>{{ formatDate(document.uploadedAt) }}</span>
+          </div>
+          <span class="material-icons">open_in_new</span>
+        </a>
+      </div>
+      <ng-template #noDocs>
+        <div class="empty-state">
+          <span class="material-icons">folder_off</span>
+          <p>No linked company documents were found for this registration.</p>
+        </div>
+      </ng-template>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Review Notes</h2>
+      </div>
+      <form [formGroup]="reviewForm">
+        <textarea
+          rows="6"
+          formControlName="reviewNotes"
+          placeholder="Capture your review notes, requested changes, or approval rationale."
+        ></textarea>
+        <p class="form-hint" *ngIf="isPendingReview()">Review notes are optional for approval and required for rejection.</p>
+        <p class="form-hint" *ngIf="!isPendingReview()">Stored review notes remain editable in the form for reference, but review actions are only available while pending.</p>
+      </form>
+    </section>
+
+    <div class="action-bar">
+      <button class="btn btn-outline" type="button" (click)="backToQueue()">Back</button>
+      <div class="primary-actions" *ngIf="isPendingReview()">
+        <button class="btn btn-danger" type="button" [disabled]="isSubmitting()" (click)="reject()">Reject</button>
+        <button class="btn btn-primary" type="button" [disabled]="isSubmitting()" (click)="approve()">Approve</button>
+      </div>
+    </div>
+  </ng-container>
+</div>

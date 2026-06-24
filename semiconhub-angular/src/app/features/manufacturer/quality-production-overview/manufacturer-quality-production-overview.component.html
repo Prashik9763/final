@@ -1,0 +1,89 @@
+﻿<section class="manufacturer-page">
+  <header class="page-header">
+    <div>
+      <h1>Production Overview</h1>
+      <p>Monitor production batches and review manufacturing status.</p>
+    </div>
+    <div class="actions">
+      <button type="button" (click)="openQualityReports()">Open Quality Reports</button>
+    </div>
+  </header>
+
+  <div class="stats-grid">
+    <article class="stat-card"><span>Running Batches</span><strong>{{ runningBatches().length }}</strong></article>
+    <article class="stat-card"><span>Completed Batches</span><strong>{{ completedBatches().length }}</strong></article>
+    <article class="stat-card"><span>Pending Inspection</span><strong>{{ pendingInspection().length }}</strong></article>
+    <article class="stat-card"><span>Failed QC</span><strong>{{ failedQcCount() }}</strong></article>
+  </div>
+
+  <div class="loading" *ngIf="loading()">Loading production batches...</div>
+  <div class="error" *ngIf="error()">{{ error() }}</div>
+
+  <section class="panel" *ngIf="!loading()">
+    <h2>Production Batch List</h2>
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Batch ID</th>
+          <th>Chip Name</th>
+          <th>Quantity</th>
+          <th>Production Unit</th>
+          <th>Status</th>
+          <th>QC Review</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="!batches().length">
+          <td colspan="6" class="empty-table-cell">No production batches available for QC review.</td>
+        </tr>
+        <tr *ngFor="let batch of batches()" [class.selected]="selectedBatch()?.batchId === batch.batchId">
+          <td>{{ batch.batchCode }}</td>
+          <td>{{ batch.chipName }}</td>
+          <td>{{ batch.quantity }}</td>
+          <td>{{ batch.createdByName || '-' }}</td>
+          <td><span class="badge" [class.success]="statusVariant(batch.status) === 'success'" [class.warn]="statusVariant(batch.status) === 'warn'" [class.danger]="statusVariant(batch.status) === 'danger'">{{ batch.status }}</span></td>
+          <td><button type="button" class="action-icon neutral" title="Review" aria-label="Review batch" (click)="reviewBatch(batch)"><span class="material-icons" aria-hidden="true">visibility</span></button></td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <div class="split-grid" *ngIf="!loading()">
+    <section class="panel">
+      <h2>Recent Activities</h2>
+      <ul class="activity-list" *ngIf="recentActivities().length; else noActivities">
+        <li *ngFor="let activity of recentActivities()">{{ activity }}</li>
+      </ul>
+      <ng-template #noActivities>
+        <div class="empty-state">No QC activity is available yet.</div>
+      </ng-template>
+    </section>
+
+    <section class="panel">
+      <h2>QC Summary</h2>
+      <div class="summary-list">
+        <div><span>Approved Batches</span><strong>{{ approvedCount() }}</strong></div>
+        <div><span>Rejected Batches</span><strong>{{ rejectedCount() }}</strong></div>
+        <div><span>Pending QC</span><strong>{{ pendingQcCount() }}</strong></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel" *ngIf="selectedBatch() as batch">
+    <h2>QC Review for {{ batch.batchCode }}</h2>
+    <div class="loading" *ngIf="reviewLoading()">Loading QC review...</div>
+    <div class="empty-state" *ngIf="!reviewLoading() && !selectedBatchReports().length">No QC reports found for this batch yet. Continue in Quality Reports to create one.</div>
+    <div class="card-list" *ngIf="!reviewLoading() && selectedBatchReports().length">
+      <article class="card-item" *ngFor="let report of selectedBatchReports()">
+        <div class="card-head">
+          <h4>{{ report.inspectorName || 'Assigned Inspector' }}</h4>
+          <span class="badge" [class.success]="qcBadgeVariant(report.qcStatus) === 'success'" [class.warn]="qcBadgeVariant(report.qcStatus) === 'warn'" [class.danger]="qcBadgeVariant(report.qcStatus) === 'danger'">{{ report.qcStatus }}</span>
+        </div>
+        <p>{{ report.defectNotes || 'No defect notes were provided for this QC review.' }}</p>
+      </article>
+    </div>
+  </section>
+
+</section>

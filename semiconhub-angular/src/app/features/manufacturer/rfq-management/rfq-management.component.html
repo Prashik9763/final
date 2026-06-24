@@ -1,0 +1,129 @@
+﻿<section class="manufacturer-page">
+  <div class="page-header">
+    <div>
+      <h1>RFQs &amp; Orders</h1>
+      <p>Review buyer RFQs and feasibility requests from the live backend.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="table-header">
+      <h2>Buyer RFQs</h2>
+      <input type="text" placeholder="Search RFQ..." class="search-box" [value]="searchTerm()" (input)="setSearchTerm($any($event.target).value)" />
+    </div>
+
+    <div class="table-wrapper">
+    <table *ngIf="filteredRfqRows().length">
+      <thead>
+        <tr>
+          <th>Request ID</th>
+          <th>Buyer</th>
+          <th>Chip Type</th>
+          <th>Quantity</th>
+          <th>Budget</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of filteredRfqRows(); trackBy: trackByRfq">
+          <td>{{ requestCode(row.rfqId) }}</td>
+          <td>{{ row.buyer }}</td>
+          <td>{{ row.chipType }}</td>
+          <td>{{ row.quantity ?? '-' }}</td>
+          <td>{{ row.budget !== null ? (row.budget | currency:'USD') : '-' }}</td>
+          <td>
+            <span class="status-pill" [class.pending-status]="row.status === 'Pending'" [class.approved-status]="row.status === 'Approved'" [class.rejected-status]="row.status === 'Rejected'">
+              {{ row.status }}
+            </span>
+          </td>
+          <td class="action-buttons">
+            <button type="button" class="action-icon approve" title="Approve" aria-label="Approve RFQ" (click)="approveRfq(row.rfqId)"><span class="material-icons" aria-hidden="true">check</span></button>
+            <button type="button" class="action-icon reject" title="Reject" aria-label="Reject RFQ" (click)="rejectRfq(row.rfqId)"><span class="material-icons" aria-hidden="true">close</span></button>
+            <button type="button" class="action-icon neutral" title="Open" aria-label="Open RFQ" (click)="openRfq(row)"><span class="material-icons" aria-hidden="true">visibility</span></button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="empty-state" *ngIf="!loading() && !filteredRfqRows().length">No live RFQs found.</p>
+  </div>
+
+  <div class="split-grid">
+    <div class="panel">
+      <h2>Fetch RFQ Details</h2>
+      <form class="fetch-rfq-form" [formGroup]="fetchForm" (ngSubmit)="fetchRfqDetails()">
+        <label>Request ID <input formControlName="requestId" placeholder="Example: REQ-1A2B3C4D" /></label>
+        <div class="actions"><button type="submit">Fetch Details</button></div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>RFQ Details</h2>
+      <div class="details-grid">
+        <div class="detail-box"><span>Buyer Name</span><strong>{{ fetchedDetails()?.buyer || '-' }}</strong></div>
+        <div class="detail-box"><span>Request ID</span><strong>{{ fetchedDetails() ? requestCode(fetchedDetails()!.rfqId) : '-' }}</strong></div>
+        <div class="detail-box"><span>Chip Type</span><strong>{{ fetchedDetails()?.chipType || '-' }}</strong></div>
+        <div class="detail-box"><span>Quantity</span><strong>{{ fetchedDetails()?.quantity ?? '-' }}</strong></div>
+        <div class="detail-box"><span>Budget</span><strong>{{ fetchedDetails()?.budget !== null && fetchedDetails()?.budget !== undefined ? (fetchedDetails()!.budget | currency:'USD') : '-' }}</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Feasibility Requests</h2>
+    <div class="table-wrapper feasibility-table-wrapper">
+      <table class="feasibility-table">
+        <thead>
+          <tr>
+            <th>Feasibility ID</th>
+            <th>Request ID</th>
+            <th>Production Team</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of feasibilityRows(); trackBy: trackByFeasibility">
+            <td>{{ feasibilityCode(row.feasibilityId) }}</td>
+            <td>{{ requirementCode(row.requestId) }}</td>
+            <td>{{ row.productionTeam }}</td>
+            <td>
+              <div class="status-area">
+                <select class="status-select" [value]="row.status" (change)="handleFeasibilityStatusChange(row, $any($event.target).value)">
+                  <option value="Pending">Pending</option>
+                  <option value="Approved">Approved</option>
+                  <option value="Rejected">Rejected</option>
+                </select>
+                <button type="button" class="update-btn" title="Open production handoff" aria-label="Open production handoff" *ngIf="row.status === 'Approved'" (click)="openProductionPopup(row)"><span class="material-icons" aria-hidden="true">precision_manufacturing</span></button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="!feasibilityRows().length">
+            <td colspan="4" class="empty-table-cell">No live feasibility requests found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="success" *ngIf="success()">{{ success() }}</p>
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+</section>
+
+<div class="popup-overlay" *ngIf="productionPopupOpen()">
+  <div class="popup-box">
+    <h2>Production Handoff</h2>
+    <form [formGroup]="productionForm">
+      <div class="popup-form">
+        <input formControlName="productionTeam" placeholder="Production Team" />
+        <input formControlName="batchId" placeholder="Batch ID" />
+        <input type="date" formControlName="productionDate" />
+        <textarea formControlName="productionNotes" placeholder="Production Notes"></textarea>
+      </div>
+      <div class="popup-buttons">
+        <button type="button" (click)="sendToProduction()"><span class="material-icons" aria-hidden="true">send</span></button>
+        <button type="button" class="warn" (click)="closeProductionPopup()"><span class="material-icons" aria-hidden="true">close</span></button>
+      </div>
+    </form>
+  </div>
+</div>

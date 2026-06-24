@@ -1,0 +1,44 @@
+.shipment-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 420px));
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.shipment-card {
+  border-radius: 22px;
+  padding: 24px;
+}
+
+.shipment-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.shipment-chip {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+
+.shipment-buyer,
+.shipment-item span {
+  color: #64748b;
+}
+
+.shipment-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.shipment-item span {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 6px;
+}

@@ -1,0 +1,63 @@
+@import '../design-page.shared';
+
+.milestone-tracking-page .table-card .section-header {
+  align-items: center;
+}
+
+.milestone-tracking-page .table-card .actions {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.milestone-tracking-page .table-card .actions .search-box {
+  width: min(22rem, 48vw);
+  min-width: 16rem;
+}
+
+.milestone-tracking-page .table-card .actions .primary {
+  white-space: nowrap;
+}
+
+.milestone-tracking-page .pagination {
+  justify-content: flex-end;
+}
+
+.milestone-tracking-page .pagination > span.pager-current {
+  min-width: 4.5rem;
+  min-height: 2.75rem;
+  justify-content: center;
+  border-color: #cbd5e1;
+  background: #fff;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+}
+
+.milestone-tracking-page .pager-arrow {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 14px;
+  display: inline-grid;
+  place-items: center;
+  background: #e2e8f0;
+  color: #0f172a;
+  font-size: 1.55rem;
+  line-height: 1;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+}
+
+.milestone-tracking-page .pager-arrow:hover {
+  background: #0f766e;
+  color: #fff;
+}
+
+@media (max-width: 760px) {
+  .milestone-tracking-page .table-card .actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .milestone-tracking-page .table-card .actions .search-box {
+    width: 100%;
+    min-width: 0;
+  }
+}

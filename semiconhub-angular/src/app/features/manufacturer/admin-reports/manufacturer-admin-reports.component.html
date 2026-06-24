@@ -1,0 +1,70 @@
+﻿<section class="manufacturer-page">
+  <header class="page-header">
+    <div>
+      <h1>Reports</h1>
+      <p>Monitor production reports and analytics.</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="ghost" (click)="sortDirection.set('desc')">Newest First</button>
+      <button type="button" class="ghost" (click)="sortDirection.set('asc')">Oldest First</button>
+    </div>
+  </header>
+
+  <div class="stats-grid" *ngIf="reports().length">
+    <article class="stat-card"><span>Total Reports</span><strong>{{ reports().length }}</strong></article>
+    <article class="stat-card"><span>Production Metrics</span><strong>{{ productionReportCount() }}</strong></article>
+    <article class="stat-card"><span>QC Metrics</span><strong>{{ qcReportCount() }}</strong></article>
+    <article class="stat-card"><span>Companies Covered</span><strong>{{ companyCount() }}</strong></article>
+  </div>
+
+  <div class="loading" *ngIf="loading()">Loading reports...</div>
+  <div class="error" *ngIf="error()">{{ error() }}</div>
+  <div class="success" *ngIf="success()">{{ success() }}</div>
+
+  <section class="panel" *ngIf="!loading()">
+    <h2>Recent Reports</h2>
+    <table *ngIf="sortedReports().length">
+      <thead>
+        <tr>
+          <th>Report Code</th>
+          <th>Company</th>
+          <th>Report Type</th>
+          <th>Metric Value</th>
+          <th>Generated</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let report of sortedReports()">
+          <td>{{ reportCode(report.analyticsId) }}</td>
+          <td>{{ report.companyName }}</td>
+          <td>{{ report.reportType }}</td>
+          <td>{{ report.metricValue }}</td>
+          <td>{{ report.generatedAt | date:'medium' }}</td>
+          <td>
+            <div class="actions">
+              <button type="button" class="ghost" (click)="openReport(report)"><span class="material-icons" aria-hidden="true">visibility</span></button>
+              <button type="button" class="action-icon delete" title="Delete" aria-label="Delete report" (click)="deleteReport(report)"><span class="material-icons" aria-hidden="true">delete</span></button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="empty-state" *ngIf="!sortedReports().length">No analytics reports are available.</div>
+  </section>
+
+  <section class="panel modal-backdrop" *ngIf="selectedReport() as report">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>{{ report.reportType }}</h2>
+        <button type="button" class="ghost" (click)="closeReport()"><span class="material-icons" aria-hidden="true">close</span></button>
+      </div>
+      <div class="card-list">
+        <article class="card-item"><h4>Report Code</h4><p>{{ reportCode(report.analyticsId) }}</p></article>
+        <article class="card-item"><h4>Company</h4><p>{{ report.companyName }}</p></article>
+        <article class="card-item"><h4>Metric Value</h4><p>{{ report.metricValue }}</p></article>
+        <article class="card-item"><h4>Generated</h4><p>{{ report.generatedAt | date:'full' }}</p></article>
+      </div>
+    </div>
+  </section>
+</section>

@@ -1,0 +1,95 @@
+<section class="buyer-page requirement-detail-page">
+  <div class="page-header">
+    <div>
+      <h1>Requirement Details</h1>
+      <p>View specifications, supporting documents, and the complete status history.</p>
+    </div>
+    <a class="inline-link" routerLink="/buyer/requirements">Back to Requirements</a>
+  </div>
+
+  <p class="loading" *ngIf="loading()">Loading requirement...</p>
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+
+  <ng-container *ngIf="requirement() as item">
+    <div class="detail-grid">
+      <article class="panel primary-card">
+        <div class="card-header">
+          <div>
+            <span class="eyebrow">Requirement</span>
+            <h2>{{ item.title }}</h2>
+            <p>{{ item.technicalSpecifications }}</p>
+          </div>
+          <span class="status-badge" [ngClass]="statusClass(item.status)">{{ item.status }}</span>
+        </div>
+
+        <dl class="spec-grid">
+          <div>
+            <dt>Category</dt>
+            <dd>{{ item.chipCategory }}</dd>
+          </div>
+          <div>
+            <dt>Type</dt>
+            <dd>{{ item.requirementType }}</dd>
+          </div>
+          <div>
+            <dt>Budget</dt>
+            <dd>{{ item.budget | currency:'USD' }}</dd>
+          </div>
+          <div>
+            <dt>Quantity</dt>
+            <dd>{{ item.quantity }}</dd>
+          </div>
+          <div>
+            <dt>Timeline</dt>
+            <dd>{{ item.expectedTimeline }}</dd>
+          </div>
+          <div>
+            <dt>Buyer</dt>
+            <dd>{{ item.buyerCompanyName }}</dd>
+          </div>
+        </dl>
+
+        <div class="notes-block" *ngIf="item.additionalNotes">
+          <span class="eyebrow">Additional Notes</span>
+          <p>{{ item.additionalNotes }}</p>
+        </div>
+      </article>
+
+      <article class="panel side-card">
+        <section>
+          <div class="section-title">
+            <h2>Documents</h2>
+            <span>{{ documents().length }}</span>
+          </div>
+          <p class="empty-copy" *ngIf="!documents().length">No documents linked.</p>
+          <ul class="list" *ngIf="documents().length">
+            <li *ngFor="let document of documents()">
+              <span class="material-icons" aria-hidden="true">attach_file</span>
+              <span>{{ document.documentName }}</span>
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <div class="section-title">
+            <h2>Status History</h2>
+            <span>{{ history().length }}</span>
+          </div>
+          <p class="empty-copy" *ngIf="!history().length">No status history available yet.</p>
+          <div class="history-timeline" *ngIf="history().length">
+            <article *ngFor="let event of history()">
+              <div class="timeline-dot"></div>
+              <div class="timeline-body">
+                <div class="timeline-row">
+                  <strong>{{ event.oldStatus || 'Created' }} <span class="arrow">-&gt;</span> {{ event.newStatus }}</strong>
+                  <time>{{ event.updatedAt | date:'medium' }}</time>
+                </div>
+                <p>Updated by {{ event.updatedByName }}</p>
+              </div>
+            </article>
+          </div>
+        </section>
+      </article>
+    </div>
+  </ng-container>
+</section>

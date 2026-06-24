@@ -1,0 +1,147 @@
+<section class="design-page proposals-page">
+  <header class="page-header">
+    <div>
+      <h1>Proposal Management</h1>
+      <p>Create and manage buyer-facing design proposals from real feasibility records.</p>
+    </div>
+  </header>
+
+  <div class="stats-grid">
+    <article class="stats-card">
+      <h3>Total Proposals</h3>
+      <p class="value">{{ totalProposals() }}</p>
+      <p>Generated proposals</p>
+    </article>
+    <article class="stats-card">
+      <h3>Approved</h3>
+      <p class="value">{{ approvedCount() }}</p>
+      <p>Accepted by buyers</p>
+    </article>
+    <article class="stats-card">
+      <h3>Pending Review</h3>
+      <p class="value">{{ pendingCount() }}</p>
+      <p>Coordinator verification</p>
+    </article>
+    <article class="stats-card">
+      <h3>Rejected</h3>
+      <p class="value">{{ rejectedCount() }}</p>
+      <p>Need modifications</p>
+    </article>
+  </div>
+
+  @if (showCreateContainer() || editingId()) {
+  <div class="form-card create-container">
+    <div class="section-header">
+      <h2>{{ editingId() ? 'Update Proposal' : 'Create Proposal' }}</h2>
+      <div class="actions">
+        <button class="secondary" type="button" (click)="reset()">Cancel</button>
+        <button class="primary" type="button" (click)="save()">{{ saving() ? 'Saving...' : 'Submit Proposal' }}</button>
+      </div>
+    </div>
+
+    <form class="form-grid" [formGroup]="form">
+      <div class="field">
+        <label for="feasibilityId">Feasibility Record</label>
+        <select id="feasibilityId" formControlName="feasibilityId">
+          <option value="">Select feasibility</option>
+          @for (item of feasibility(); track item.feasibilityId) {
+            <option [value]="item.feasibilityId">{{ item.requirementTitle }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="proposalTitle">Proposal Title</label>
+        <input id="proposalTitle" type="text" formControlName="proposalTitle" />
+      </div>
+      <div class="field">
+        <label for="estimatedBudget">Estimated Cost</label>
+        <input id="estimatedBudget" type="number" formControlName="estimatedBudget" />
+      </div>
+      <div class="field">
+        <label for="proposalStatus">Status</label>
+        <select id="proposalStatus" formControlName="proposalStatus">
+          <option value="PENDING">Pending</option>
+          <option value="UNDER_REVIEW">Under Review</option>
+          <option value="APPROVED">Approved</option>
+          <option value="REJECTED">Rejected</option>
+        </select>
+      </div>
+      <div class="field full-width">
+        <label for="proposalDescription">Architecture Approach</label>
+        <textarea id="proposalDescription" formControlName="proposalDescription"></textarea>
+      </div>
+    </form>
+
+    @if (success()) {
+      <p class="success">{{ success() }}</p>
+    }
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+  </div>
+  }
+
+  <div class="table-card">
+    <div class="section-header">
+      <h2>Recent Proposals</h2>
+      <div class="actions">
+        <div class="search-box">
+          <input #searchBox type="text" placeholder="Search proposals..." (input)="updateSearch(searchBox.value)" />
+        </div>
+        <button class="icon-button add-container" type="button" aria-label="Create proposal" title="Create Container" (click)="openCreateContainer()">+</button>
+        <button class="primary" type="button" (click)="load()">Export</button>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <p class="message">Loading proposals...</p>
+    } @else {
+      <div class="table-wrapper scroll-five">
+        <table>
+          <thead>
+            <tr>
+              <th (click)="sortBy('proposalId')">Proposal ID</th>
+              <th (click)="sortBy('proposalTitle')">Project</th>
+              <th (click)="sortBy('estimatedBudget')">Cost</th>
+              <th (click)="sortBy('proposalStatus')">Status</th>
+              <th>Designer</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (proposal of proposals(); track trackByProposal($index, proposal)) {
+              <tr>
+                <td>{{ proposal.proposalId }}</td>
+                <td>{{ proposal.proposalTitle }}</td>
+                <td>{{ proposal.estimatedBudget | currency }}</td>
+                <td><span class="status" [ngClass]="statusClass(proposal.proposalStatus)">{{ proposal.proposalStatus }}</span></td>
+                <td>{{ proposal.designerName || 'Design Engineer' }}</td>
+                <td>
+                  <div class="actions">
+                    <button class="action-icon edit" type="button" aria-label="Edit proposal" title="Edit" (click)="edit(proposal)">
+                      <span class="material-icons" aria-hidden="true">edit</span>
+                    </button>
+                    <button class="action-icon delete" type="button" aria-label="Delete proposal" title="Delete" (click)="remove(proposal.proposalId)">
+                      <span class="material-icons" aria-hidden="true">delete</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6">No proposals found for the current filter.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <div class="pagination">
+      <button class="pager-arrow" type="button" aria-label="Previous page" (click)="goToPage(-1)">&lsaquo;</button>
+      <span class="pager-current">{{ query().page + 1 }} / {{ totalPages() || 1 }}</span>
+      <button class="pager-arrow" type="button" aria-label="Next page" (click)="goToPage(1)">&rsaquo;</button>
+    </div>
+  </div>
+
+</section>

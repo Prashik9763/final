@@ -1,0 +1,108 @@
+﻿<section class="manufacturer-page">
+  <div class="page-header">
+    <div>
+      <h1>Quality Control</h1>
+      <p>Review inspections, issue pass/fail decisions, and manage reinspection workflows.</p>
+    </div>
+  </div>
+
+  <div class="split-grid">
+    <div class="panel">
+      <h2>Generate QC Report</h2>
+      <form [formGroup]="form" (ngSubmit)="createReport()" class="form-grid">
+        <label>
+          Batch ID
+          <select formControlName="batchId" (change)="syncBatchDetails($any($event.target).value)">
+            <option value="">Select batch</option>
+            <option *ngFor="let batch of batches()" [value]="batch.batchId">{{ batch.batchCode }} - {{ batch.chipName }}</option>
+          </select>
+        </label>
+        <label>Chip Name <input formControlName="chipName" readonly /></label>
+        <label>Inspector Name <input formControlName="inspectorName" readonly /></label>
+        <label>QC Status <select formControlName="qcStatus"><option value="PASSED">Approved</option><option value="FAILED">Rejected</option><option value="RETEST_REQUIRED">Re-Testing</option></select></label>
+        <label class="full-span">Defect Notes <textarea formControlName="defectNotes"></textarea></label>
+        <div class="actions full-span"><button type="submit">Generate Report</button></div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>QC Dashboard</h2>
+      <div class="summary-grid">
+        <div class="stat-card"><strong>{{ reports().length }}</strong><span>visible reports</span></div>
+        <div class="stat-card"><strong>{{ batches().length }}</strong><span>batches available</span></div>
+      </div>
+      <p class="success" *ngIf="success()">{{ success() }}</p>
+      <p class="error" *ngIf="error()">{{ error() }}</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>QC Reports</h2>
+    <p class="loading" *ngIf="loading()">Loading QC reports...</p>
+    <div class="table-scroll" *ngIf="!loading()">
+    <table>
+      <thead>
+        <tr>
+          <th>Report ID</th>
+          <th>Batch ID</th>
+          <th>Batch Ref</th>
+          <th>Inspector</th>
+          <th>QC Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="!reports().length">
+          <td colspan="6" class="empty-table-cell">No QC reports available.</td>
+        </tr>
+        <tr *ngFor="let report of reports()">
+          <td>{{ reportCode(report.qcReportId) }}</td>
+          <td>{{ batchDisplay(report) }}</td>
+          <td>{{ report.batchId }}</td>
+          <td>{{ report.inspectorName }}</td>
+          <td><span class="badge" [class.success]="report.qcStatus === 'PASSED'" [class.warn]="report.qcStatus === 'RETEST_REQUIRED'" [class.danger]="report.qcStatus === 'FAILED'">{{ statusLabel(report.qcStatus) }}</span></td>
+          <td class="actions">
+            <button type="button" class="secondary" (click)="openPreview(report)"><span class="material-icons" aria-hidden="true">visibility</span></button>
+            <button type="button" (click)="shareReport(report)"><span class="material-icons" aria-hidden="true">share</span></button>
+            <button type="button" (click)="transition(report.qcReportId, 'pass')"><span class="material-icons" aria-hidden="true">check_circle</span></button>
+            <button type="button" class="danger" (click)="transition(report.qcReportId, 'fail')"><span class="material-icons" aria-hidden="true">close</span></button>
+            <button type="button" class="secondary" (click)="transition(report.qcReportId, 'retest')"><span class="material-icons" aria-hidden="true">refresh</span></button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<div class="preview-overlay" *ngIf="previewOpen()">
+  <div class="preview-modal">
+    <ng-container *ngIf="selectedReport() as report">
+      <article class="pdf-sheet">
+        <header class="pdf-header">
+          <div>
+            <p class="eyebrow">SemiconHub Quality Control</p>
+            <h2>QC Report</h2>
+          </div>
+          <strong>{{ reportCode(report.qcReportId) }}</strong>
+        </header>
+
+        <div class="pdf-grid">
+          <div><span>Selected Batch ID</span><strong>{{ batchDisplay(report) }}</strong></div>
+          <div><span>Backend Batch Ref</span><strong>{{ report.batchId }}</strong></div>
+          <div><span>Inspector</span><strong>{{ report.inspectorName || '-' }}</strong></div>
+          <div><span>QC Status</span><strong>{{ statusLabel(report.qcStatus) }}</strong></div>
+        </div>
+
+        <section class="pdf-notes">
+          <h3>Defect Notes</h3>
+          <p>{{ report.defectNotes || 'No defect notes were provided for this QC report.' }}</p>
+        </section>
+      </article>
+    </ng-container>
+    <div class="actions no-print">
+      <button type="button" (click)="printReport()">Print / Save PDF</button>
+      <button type="button" class="danger" (click)="closePreview()"><span class="material-icons" aria-hidden="true">close</span></button>
+    </div>
+  </div>
+</div>

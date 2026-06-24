@@ -1,0 +1,366 @@
+<section class="buyer-marketplace">
+  <div class="marketplace-category-strip" aria-label="Category filters">
+    @for (category of categories; track category) {
+      <button
+        type="button"
+        class="category-chip"
+        [class.active-chip]="activeCategory() === category"
+        (click)="selectCategory(category)"
+      >
+        {{ category }}
+      </button>
+    }
+  </div>
+
+  <div class="marketplace-toolbar">
+    <div class="toolbar-summary">
+      <strong>{{ totalElements() }} results found</strong>
+      <span>{{ activeCategory() }} listings</span>
+    </div>
+
+    <button type="button" class="compare-box-btn" (click)="compareChips()">
+      <span class="material-icons" aria-hidden="true">compare_arrows</span>
+      <span>Compare</span>
+    </button>
+  </div>
+
+  @if (error()) {
+    <p class="marketplace-state error">{{ error() }}</p>
+  }
+
+  <section class="buyer-marketplace-section marketplace-panel">
+    @if (loading()) {
+      <p class="marketplace-state">Loading marketplace inventory...</p>
+    } @else {
+      <div class="buyer-marketplace-chip-grid">
+        @for (chip of chips(); track listingId(chip)) {
+          <article class="buyer-marketplace-chip-card searchable-chip">
+            <div class="chip-media">
+              <img
+                class="buyer-marketplace-chip-image"
+                [src]="productImageUrl(chip)"
+                [alt]="chip.chipName"
+              />
+
+              <div class="card-overlay">
+                <div class="chip-status" [ngClass]="statusClass(chip)">{{ statusLabel(chip) }}</div>
+                <button
+                  type="button"
+                  class="icon-chip-btn view-chip-btn"
+                  (click)="viewProduct(chip)"
+                  aria-label="View chip details"
+                  title="View chip details"
+                >
+                  <span class="material-icons" aria-hidden="true">visibility</span>
+                </button>
+                <button
+                  type="button"
+                  class="icon-chip-btn cart-chip-btn"
+                  [class.saved]="isInCart(chip)"
+                  (click)="addToCart(chip)"
+                  aria-label="Add chip to cart"
+                  title="Add chip to cart"
+                >
+                  <span class="material-icons" aria-hidden="true">{{ isInCart(chip) ? 'shopping_cart_checkout' : 'add_shopping_cart' }}</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="buyer-marketplace-chip-content">
+              <h3>{{ chip.chipName }}</h3>
+              <p class="chip-company">{{ chip.manufacturerCompanyName }}</p>
+
+              <div class="chip-price">{{ chip.price | currency:'USD':'symbol':'1.2-2' }} <span>/ unit</span></div>
+
+              <div class="chip-details">
+                <span>Stock: {{ chip.stockQuantity || 0 }}</span>
+                <span>{{ chip.warehouseLocation || 'Warehouse TBD' }}</span>
+                <span>{{ chip.supplierType || 'DISTRIBUTOR' }}</span>
+              </div>
+
+              <div class="buyer-marketplace-chip-buttons">
+                <button type="button" class="primary-btn" (click)="buyProduct(chip)">
+                  <span class="material-icons" aria-hidden="true">shopping_bag</span>
+                  <span>Buy</span>
+                </button>
+                <button type="button" class="secondary-btn" (click)="openRfq(chip)">
+                  <span class="material-icons" aria-hidden="true">request_quote</span>
+                  <span>RFQ</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        } @empty {
+          <div class="empty-marketplace-card">
+            <span class="material-icons" aria-hidden="true">inventory_2</span>
+            <h3>No matching chip found</h3>
+            <p>Marketplace inventory is loaded live from distributor stock. Add distributor inventory listings to show products here.</p>
+          </div>
+        }
+      </div>
+
+      <div class="pagination">
+        <button class="pager-arrow" type="button" aria-label="Previous page" (click)="previousPage()" [disabled]="page() === 0">&lsaquo;</button>
+        <span class="pager-current">{{ page() + 1 }} / {{ totalPages() }}</span>
+        <button class="pager-arrow" type="button" aria-label="Next page" (click)="nextPage()" [disabled]="page() + 1 >= totalPages()">&rsaquo;</button>
+      </div>
+    }
+  </section>
+
+  <section class="buyer-marketplace-section marketplace-panel">
+    <div class="section-header">
+      <div>
+        <h2>Top Distributors</h2>
+        <p>Verified suppliers surfaced from the live marketplace.</p>
+      </div>
+    </div>
+
+    <div class="manufacturer-grid">
+      @for (manufacturer of manufacturers(); track manufacturer.companyId) {
+        <button type="button" class="manufacturer-card" (click)="keyword.set(manufacturer.name); search()">
+          <span class="manufacturer-logo">{{ manufacturer.initials }}</span>
+          <h3>{{ manufacturer.name }}</h3>
+          <p>Verified supplier</p>
+          <span>{{ manufacturer.components }} Components</span>
+        </button>
+      } @empty {
+        <div class="empty-marketplace-card compact">
+          <span class="material-icons" aria-hidden="true">factory</span>
+          <h3>No manufacturers found</h3>
+          <p>Supplier cards will appear automatically from live distributor inventory in the database.</p>
+        </div>
+      }
+    </div>
+  </section>
+
+  <footer class="buyer-marketplace-footer">
+    &copy; 2026 SEMICONHUB Marketplace
+  </footer>
+</section>
+
+@if (compareModalOpen()) {
+  <div class="compare-modal-overlay">
+    <div class="compare-modal-box">
+      <div class="compare-modal-header">
+        <h2>{{ compareView() === 'select' ? 'Select Chips To Compare' : 'Chip Comparison' }}</h2>
+        <button type="button" (click)="closeCompareModal()">X</button>
+      </div>
+
+      @if (compareView() === 'select') {
+        <div class="compare-search-box">
+          <input
+            type="text"
+            [ngModel]="compareKeyword()"
+            (ngModelChange)="compareKeyword.set($event)"
+            placeholder="Search chips..."
+          />
+        </div>
+
+        <div class="selected-chip-container">
+          @for (chip of selectedComparedProducts(); track listingId(chip)) {
+            <span class="selected-chip-tag">
+              <span class="selected-chip-name">{{ chip.chipName }}</span>
+              <button type="button" class="selected-chip-remove" (click)="removeComparedChip(chip)" aria-label="Remove chip from comparison">
+                &times;
+              </button>
+            </span>
+          }
+        </div>
+
+        @if (compareLimitMessage()) {
+          <div class="compare-limit-message">{{ compareLimitMessage() }}</div>
+        }
+
+        <div class="compare-chip-selection">
+          @for (chip of compareSearchResults(); track listingId(chip)) {
+            <label class="compare-chip-item" [class.compare-chip-item-disabled]="!canSelectMoreForComparison(chip)">
+              @if (canSelectMoreForComparison(chip)) {
+                <input
+                  type="checkbox"
+                  [checked]="isCompared(chip)"
+                  (change)="toggleCompare(chip)"
+                />
+              } @else {
+                <span class="compare-chip-limit">Limit reached</span>
+              }
+              <span>{{ chip.chipName }}</span>
+            </label>
+          } @empty {
+            <div class="no-chip-found">No semiconductor chip found</div>
+          }
+        </div>
+
+        <button
+          type="button"
+          class="generate-compare-btn"
+          [disabled]="selectedComparedProducts().length < 2"
+          (click)="generateComparison()"
+        >
+          Generate Comparison
+        </button>
+      } @else {
+        <div class="compare-table-container compare-table-container-modal">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Specification</th>
+                @for (chip of comparedProducts(); track listingId(chip)) {
+                  <th>{{ chip.chipName }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="spec-name">Supplier</td>
+                @for (chip of comparedProducts(); track listingId(chip)) {
+                  <td>{{ chip.manufacturerCompanyName }}</td>
+                }
+              </tr>
+              <tr>
+                <td class="spec-name">Price</td>
+                @for (chip of comparedProducts(); track listingId(chip)) {
+                  <td>{{ chip.price | currency:'USD' }}</td>
+                }
+              </tr>
+              <tr>
+                <td class="spec-name">MOQ</td>
+                @for (chip of comparedProducts(); track listingId(chip)) {
+                  <td>{{ minimumOrderQuantity(chip) }}</td>
+                }
+              </tr>
+              <tr>
+                <td class="spec-name">Lead Time</td>
+                @for (chip of comparedProducts(); track listingId(chip)) {
+                  <td>{{ chip.leadTime || 'TBD' }}</td>
+                }
+              </tr>
+              <tr>
+                <td class="spec-name">Technology Node</td>
+                @for (chip of comparedProducts(); track listingId(chip)) {
+                  <td>{{ chip.technologyNode || 'N/A' }}</td>
+                }
+              </tr>
+              <tr>
+                <td class="spec-name">Voltage</td>
+                @for (chip of comparedProducts(); track listingId(chip)) {
+                  <td>{{ chip.voltage || 'N/A' }}</td>
+                }
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="compare-modal-actions">
+          <button type="button" class="secondary-btn" (click)="backToCompareSelection()">Back</button>
+          <button type="button" class="generate-compare-btn" (click)="closeCompareModal()">Close</button>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+@if (selectedProduct(); as chip) {
+  <div class="comparison-popup-overlay">
+    <div class="comparison-popup-box">
+      <div class="comparison-popup-header">
+        <h2>Chip Details and Checkout</h2>
+        <button type="button" (click)="closeProduct()">X</button>
+      </div>
+
+      <div class="premium-chip-details">
+        <div class="premium-chip-left">
+          <img class="premium-chip-image" [src]="productImageUrl(chip)" [alt]="chip.chipName" />
+        </div>
+
+        <div class="premium-chip-right">
+          <div class="premium-chip-top">
+            <div>
+              <h1>{{ chip.chipName }}</h1>
+              <p class="premium-company">{{ chip.manufacturerCompanyName }}</p>
+            </div>
+            <span class="premium-status">{{ statusLabel(chip) }}</span>
+          </div>
+
+          <div class="premium-price">
+            {{ chip.price | currency:'USD':'symbol':'1.2-2' }}
+            <span>/ unit</span>
+          </div>
+
+          <div class="premium-spec-grid">
+            <div class="premium-spec-card">
+              <h3>MOQ</h3>
+              <p>{{ minimumOrderQuantity(chip) }}</p>
+            </div>
+            <div class="premium-spec-card">
+              <h3>Lead Time</h3>
+              <p>{{ chip.leadTime || 'TBD' }}</p>
+            </div>
+            <div class="premium-spec-card">
+              <h3>Technology Node</h3>
+              <p>{{ chip.technologyNode || 'N/A' }}</p>
+            </div>
+            <div class="premium-spec-card">
+              <h3>Package</h3>
+              <p>{{ chip.packageType || 'N/A' }}</p>
+            </div>
+            <div class="premium-spec-card">
+              <h3>Voltage</h3>
+              <p>{{ chip.voltage || 'N/A' }}</p>
+            </div>
+            <div class="premium-spec-card">
+              <h3>Stock</h3>
+              <p>{{ chip.stockQuantity || 0 }}</p>
+            </div>
+          </div>
+
+          <div class="buy-controls">
+            <label>
+              <span>Quantity</span>
+              <input type="number" [min]="minimumOrderQuantity(chip)" [value]="checkoutQuantity()" (input)="checkoutQuantity.set(+$any($event.target).value || minimumOrderQuantity(chip))" />
+            </label>
+            <label>
+              <span>Payment Method</span>
+              <select [ngModel]="checkoutPaymentMethod()" (ngModelChange)="checkoutPaymentMethod.set($event)">
+                <option value="CARD">Card</option>
+                <option value="UPI">UPI</option>
+                <option value="NET_BANKING">Net Banking</option>
+                <option value="BANK_TRANSFER">Bank Transfer</option>
+              </select>
+            </label>
+            <label class="delivery-address-field">
+              <span>Delivery Address</span>
+              <textarea
+                rows="3"
+                [ngModel]="checkoutShippingAddress()"
+                (ngModelChange)="checkoutShippingAddress.set($event)"
+                placeholder="Enter the full address where you want the order delivered"
+              ></textarea>
+            </label>
+            <div class="order-total-pill">
+              <span>Total Price</span>
+              <strong>{{ orderTotalPrice() | currency:'USD':'symbol':'1.2-2' }}</strong>
+            </div>
+          </div>
+
+          <p class="marketplace-state error" *ngIf="orderError()">{{ orderError() }}</p>
+          <p class="marketplace-state success" *ngIf="orderMessage()">{{ orderMessage() }}</p>
+
+          <div class="premium-chip-buttons">
+            <button type="button" class="premium-contact-btn" (click)="addToCart(chip)">
+              <span class="material-icons" aria-hidden="true">add_shopping_cart</span>
+              <span>Add to Cart</span>
+            </button>
+            <button type="button" class="premium-rfq-btn" (click)="placeOrder()" [disabled]="placingOrder()">
+              {{ placingOrder() ? 'Ordering...' : 'Buy Now' }}
+            </button>
+            <button type="button" class="premium-contact-btn" (click)="openRfq(chip)">
+              <span class="material-icons" aria-hidden="true">request_quote</span>
+              <span>RFQ</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+

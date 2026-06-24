@@ -1,0 +1,100 @@
+<div class="marketplace-shell">
+  <header class="marketplace-header">
+    <button type="button" class="brand" (click)="searchMarketplace()" aria-label="SemiconHub Marketplace">
+      <span class="brand-text">SEMICONHUB</span>
+    </button>
+
+    <form class="market-search" (ngSubmit)="searchMarketplace()">
+      <span class="material-icons" aria-hidden="true">search</span>
+      <input
+        type="search"
+        [ngModel]="searchTerm()"
+        (ngModelChange)="searchTerm.set($event)"
+        name="marketSearch"
+        placeholder="Search ICs, processors, RF modules, AI chips..."
+      />
+      <button type="submit">Search</button>
+    </form>
+
+    <div class="header-actions">
+      <button type="button" class="cart-btn" (click)="openCart()" [class.active]="cartOpen()">
+        <span class="material-icons" aria-hidden="true">shopping_cart</span>
+        Cart
+        <span class="cart-badge" *ngIf="cartService.count()">{{ cartService.count() }}</span>
+      </button>
+      <button type="button" class="dashboard-btn" (click)="openDashboard()">
+        <span class="material-icons" aria-hidden="true">dashboard</span>
+        Dashboard
+      </button>
+      <button type="button" class="logout-btn" (click)="logout()">
+        <span class="material-icons" aria-hidden="true">logout</span>
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <main class="marketplace-content">
+    <router-outlet></router-outlet>
+  </main>
+
+  @if (cartOpen()) {
+    <div class="cart-modal-backdrop" (click)="closeCart()">
+      <section class="cart-modal" (click)="$event.stopPropagation()">
+        <div class="cart-modal-header">
+          <div>
+            <p class="cart-modal-kicker">Cart</p>
+            <h2>Selected chips</h2>
+            <p>{{ cartService.selectedCount() }} selected item{{ cartService.selectedCount() === 1 ? '' : 's' }}, {{ cartService.grandTotal() | currency:'USD':'symbol':'1.2-2' }} total.</p>
+          </div>
+          <button type="button" class="modal-close-btn" (click)="closeCart()" aria-label="Close cart">
+            <span class="material-icons" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        @if (cartService.count()) {
+          <div class="cart-modal-grid">
+            @for (entry of cartService.items(); track trackCartItem($index, entry)) {
+              <article class="cart-modal-card" [class.selected]="entry.selected">
+                <label class="cart-modal-check">
+                  <input type="checkbox" [checked]="entry.selected" (change)="toggleSelected(entry, $any($event.target).checked)" />
+                  <span>Select</span>
+                </label>
+                <button type="button" class="cart-card-close" (click)="removeCartItem(entry)" aria-label="Remove from cart">
+                  <span class="material-icons" aria-hidden="true">delete</span>
+                </button>
+                <img [src]="entry.chip.imageUrl || '/assets/chips/Designer1.png'" [alt]="entry.chip.chipName" />
+                <div class="cart-modal-body">
+                  <div>
+                    <h3>{{ entry.chip.chipName }}</h3>
+                    <p>{{ entry.chip.manufacturerCompanyName }}</p>
+                  </div>
+
+                  <div class="cart-modal-meta">
+                    <span>{{ entry.chip.price | currency:'USD':'symbol':'1.2-2' }}</span>
+                    <span>MOQ {{ entry.chip.moq || 500 }}</span>
+                  </div>
+
+                  <label class="cart-modal-qty">
+                    <span>Quantity</span>
+                    <input type="number" [min]="entry.chip.moq || 500" [value]="entry.quantity" (input)="updateQuantity(entry, +$any($event.target).value || (entry.chip.moq || 500))" />
+                  </label>
+                </div>
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="cart-empty-modal">
+            <span class="material-icons" aria-hidden="true">shopping_cart</span>
+            <p>No items in the cart yet.</p>
+          </div>
+        }
+
+        <div class="cart-modal-footer">
+          <button type="button" class="cart-mini-btn secondary" (click)="goMarketplace()">Browse more</button>
+          <button type="button" class="cart-mini-btn secondary" (click)="openCartPage()">Open cart</button>
+          <button type="button" class="cart-mini-btn primary" (click)="closeCart()">Close</button>
+        </div>
+      </section>
+    </div>
+  }
+</div>

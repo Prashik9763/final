@@ -1,0 +1,200 @@
+<section class="design-page collaboration-page">
+  <header class="page-header">
+    <div>
+      <h1>Collaboration Hub</h1>
+      <p>Track live manufacturing partners and continue active collaboration threads with real backend messages.</p>
+    </div>
+  </header>
+
+  <div class="stats-grid">
+    <article class="stats-card">
+      <h3>Buyer Requests</h3>
+      <p class="value">{{ requestCount() }}</p>
+      <p>Custom design requests from buyers</p>
+    </article>
+    <article class="stats-card">
+      <h3>Pending Requests</h3>
+      <p class="value">{{ pendingRequests() }}</p>
+      <p>Requests waiting for action</p>
+    </article>
+    <article class="stats-card">
+      <h3>Active Collaborations</h3>
+      <p class="value">{{ activeCollaborations() }}</p>
+      <p>Running collaboration workflows</p>
+    </article>
+    <article class="stats-card">
+      <h3>NDA Signed</h3>
+      <p class="value">{{ signedCount() }}</p>
+      <p>Active or completed live contracts</p>
+    </article>
+    <article class="stats-card">
+      <h3>Pending NDA</h3>
+      <p class="value">{{ pendingCount() }}</p>
+      <p>Hidden until a contract is formed</p>
+    </article>
+    <article class="stats-card">
+      <h3>Manufacturing Partners</h3>
+      <p class="value">{{ connectedPartners() }}</p>
+      <p>Connected external partners</p>
+    </article>
+  </div>
+
+  <div class="table-card">
+    <div class="section-header">
+      <h2>Buyer Design Requests</h2>
+      <p class="message">Review and update collaboration requests submitted by buyers.</p>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Project</th>
+            <th>Buyer Partner</th>
+            <th>NDA</th>
+            <th>Status</th>
+            <th>Notes</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (request of collaborationRequests(); track request.collaborationId) {
+            <tr>
+              <td>{{ request.projectName }}</td>
+              <td>{{ request.manufacturerCompanyName }}</td>
+              <td>{{ request.ndaStatus }}</td>
+              <td><span class="status" [ngClass]="statusClass(request.collaborationStatus)">{{ request.collaborationStatus }}</span></td>
+              <td>{{ request.communicationNotes || 'No notes provided' }}</td>
+              <td class="actions">
+                <button class="secondary" type="button" *ngIf="isWorkflowStatus(request, 'REQUESTED', 'REQUEST_SENT')" (click)="updateCollaborationRequest(request, 'PROPOSAL_RECEIVED', 'PENDING')">Proposal Received</button>
+                <button class="secondary" type="button" *ngIf="isWorkflowStatus(request, 'PROPOSAL_RECEIVED')" (click)="updateCollaborationRequest(request, 'PROPOSAL_APPROVED', 'PENDING')">Approve</button>
+                <button class="secondary" type="button" *ngIf="isWorkflowStatus(request, 'PROPOSAL_RECEIVED')" (click)="updateCollaborationRequest(request, 'PROPOSAL_REJECTED', 'PENDING')">Reject</button>
+                <button class="secondary" type="button" *ngIf="isWorkflowStatus(request, 'PROPOSAL_APPROVED')" (click)="updateCollaborationRequest(request, 'NDA_SIGNED', 'SIGNED')">Sign NDA</button>
+                <button class="secondary" type="button" *ngIf="isWorkflowStatus(request, 'PROPOSAL_APPROVED', 'NDA_SIGNED')" (click)="updateCollaborationRequest(request, 'HOLD')">Hold</button>
+                <button class="secondary" type="button" *ngIf="isWorkflowStatus(request, 'NDA_SIGNED', 'HOLD')" (click)="updateCollaborationRequest(request, 'FINAL_APPROVAL_PENDING', 'SIGNED')">Final Review</button>
+                <button class="secondary" type="button" *ngIf="isWorkflowStatus(request, 'FINAL_APPROVAL_PENDING')" (click)="updateCollaborationRequest(request, 'ACTIVE', 'SIGNED')">Activate</button>
+                <button class="secondary" type="button" *ngIf="isWorkflowStatus(request, 'ACTIVE')" (click)="updateCollaborationRequest(request, 'COMPLETED', 'SIGNED')">Complete</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6">No buyer design requests found.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="section-header">
+      <h2>Manufacturing Collaboration</h2>
+      <div class="actions collaboration-actions">
+        <div class="search-box">
+          <input type="text" placeholder="Search collaborations..." (input)="updateSearch($any($event.target).value)" />
+        </div>
+      </div>
+    </div>
+
+    @if (success()) {
+      <p class="success">{{ success() }}</p>
+    }
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Partner</th>
+            <th>Contract / RFQ</th>
+            <th>NDA Status</th>
+            <th>Shared Files</th>
+            <th>Communication</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (partner of pagedPartners(); track partner.id) {
+            <tr>
+              <td>{{ partner.partnerName }}</td>
+              <td>{{ partner.contractReference }}</td>
+              <td>{{ partner.ndaStatus }}</td>
+              <td>{{ partner.sharedFiles }}</td>
+              <td>{{ partner.communication }}</td>
+              <td><span class="status" [ngClass]="statusClass(partner.status)">{{ partner.status }}</span></td>
+              <td>
+                <button class="secondary chat-button" type="button" *ngIf="partner.communication === 'Active'" (click)="openPartnerChat(partner)">Chat</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7">No live manufacturing collaborations found.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination">
+      <button class="pager-arrow" type="button" aria-label="Previous page" (click)="goToPage(-1)" [disabled]="pageIndex() === 0">&lsaquo;</button>
+      <span class="pager-current">{{ pageIndex() + 1 }} / {{ totalPages() }}</span>
+      <button class="pager-arrow" type="button" aria-label="Next page" (click)="goToPage(1)" [disabled]="pageIndex() + 1 >= totalPages()">&rsaquo;</button>
+    </div>
+  </div>
+
+  <div class="table-card collaboration-cta">
+    <div>
+      <h2>Designer Communication Center</h2>
+      <p>Collaborate directly with manufacturing partners, discuss production workflows, and share project updates.</p>
+    </div>
+    <button class="primary" type="button" (click)="openCommunicationPopup()">Open Communication</button>
+  </div>
+
+  @if (popupOpen()) {
+    <div class="popup-overlay" (click)="closeCommunicationPopup()">
+      <div class="popup-box" (click)="$event.stopPropagation()">
+        <div class="section-header">
+          <h2>Manufacturing Communication Center</h2>
+          <button class="secondary" type="button" (click)="closeCommunicationPopup()">Close</button>
+        </div>
+
+        <div class="popup-layout">
+          <div class="contacts-panel">
+            <h3>Manufacturing Partners</h3>
+            @for (contact of contacts(); track contact.userId) {
+              <button class="contact-row" type="button" [class.active-contact]="contact.userId === activeContactId()" (click)="setActiveContact(contact.userId)">
+                <span class="user-avatar">{{ initials(contact.userName) }}</span>
+                <span>
+                  <strong>{{ contact.userName }}</strong>
+                  <small>{{ contact.subtitle }}</small>
+                </span>
+              </button>
+            } @empty {
+              <p class="message">Live partner contacts will appear here once message threads exist.</p>
+            }
+          </div>
+
+          <div class="chat-panel">
+            <div class="messages">
+              @for (message of activeMessages(); track message.messageId) {
+                <div class="message-bubble" [class.sent]="isSent(message)" [class.received]="!isSent(message)">
+                  <p>{{ message.messageText }}</p>
+                </div>
+              } @empty {
+                <p class="message">Select a live contact to continue the thread.</p>
+              }
+            </div>
+
+            <form class="message-input" [formGroup]="form" (ngSubmit)="sendMessage()">
+              <input type="text" formControlName="messageText" placeholder="Type your message..." />
+              <button class="primary" type="submit" [disabled]="sending() || !activeContact()">{{ sending() ? 'Sending...' : 'Send' }}</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+</section>

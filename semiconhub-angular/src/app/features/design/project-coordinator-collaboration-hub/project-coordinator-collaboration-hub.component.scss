@@ -1,0 +1,266 @@
+@import '../design-page.shared';
+
+.collaboration-page {
+  .section-header {
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+
+  .section-header h2 {
+    flex: 1 1 auto;
+    min-width: 16rem;
+  }
+
+  .collaboration-actions {
+    flex: 0 1 46rem;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+
+  .collaboration-actions .search-box {
+    flex: 1 1 22rem;
+    max-width: 33rem;
+    min-width: 14rem;
+  }
+
+  .collaboration-actions .primary {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .collaboration-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .collaboration-cta h2,
+  .collaboration-cta p {
+    margin: 0;
+  }
+
+  .collaboration-cta p {
+    color: #64748b;
+    margin-top: 8px;
+  }
+
+  .chat-button {
+    min-width: 5rem;
+    color: #047857;
+    border-color: #a7f3d0;
+    background: #ecfdf5;
+  }
+
+  .popup-overlay {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: var(--sidebar-width);
+    background: rgba(15, 23, 42, 0.35);
+    display: grid;
+    place-items: center;
+    z-index: 1000;
+    padding: 24px;
+  }
+
+  .popup-box {
+    width: min(92rem, calc(100vw - var(--sidebar-width) - 48px));
+    max-height: calc(100vh - 48px);
+    min-height: min(72vh, 42rem);
+    background: #fff;
+    border-radius: 24px;
+    padding: 24px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+  }
+
+  .add-partner-popup {
+    width: min(48rem, calc(100vw - var(--sidebar-width) - 48px));
+    min-height: 0;
+    overflow: auto;
+  }
+
+  .popup-layout {
+    display: grid;
+    grid-template-columns: minmax(15rem, 25rem) minmax(0, 1fr);
+    gap: 24px;
+    height: min(60vh, 34rem);
+    min-height: 0;
+  }
+
+  .contacts-panel,
+  .chat-panel {
+    background: #f8fafc;
+    border-radius: 18px;
+    padding: 20px;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .contact-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: transparent;
+    border: 1px solid #e5e7eb;
+    margin-bottom: 12px;
+    text-align: left;
+  }
+
+  .contact-row.active-contact {
+    background: #dbeafe;
+    border-color: #93c5fd;
+  }
+
+  .contact-row span {
+    display: grid;
+    min-width: 0;
+  }
+
+  .contact-row strong,
+  .contact-row small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .contact-row small {
+    color: #64748b;
+  }
+
+  .user-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    background: #111827;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+
+  .chat-panel {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 16px;
+    overflow: hidden;
+  }
+
+  .messages {
+    overflow: auto;
+    display: grid;
+    gap: 14px;
+    align-content: start;
+    min-height: 0;
+  }
+
+  .message-bubble {
+    max-width: 70%;
+    padding: 14px 16px;
+    border-radius: 18px;
+  }
+
+  .message-bubble.received {
+    background: #fff;
+  }
+
+  .message-bubble.sent {
+    background: #111827;
+    color: #fff;
+    margin-left: auto;
+  }
+
+  .message-input {
+    display: flex;
+    gap: 12px;
+  }
+
+  .message-input input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid #dbe3ef;
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+
+  .message-input button {
+    flex: 0 0 auto;
+  }
+
+  @media (max-width: 1180px) {
+    .section-header {
+      flex-wrap: wrap;
+    }
+
+    .collaboration-actions {
+      flex: 1 1 100%;
+    }
+
+    .collaboration-actions .search-box {
+      max-width: none;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .popup-overlay {
+      left: 90px;
+    }
+
+    .popup-box {
+      width: min(58rem, calc(100vw - 90px - 32px));
+      max-height: calc(100vh - 32px);
+    }
+
+    .add-partner-popup {
+      width: min(48rem, calc(100vw - 90px - 32px));
+    }
+
+    .popup-layout {
+      grid-template-columns: 1fr;
+      height: min(66vh, 38rem);
+    }
+
+    .contacts-panel {
+      max-height: 13rem;
+      overflow: auto;
+    }
+
+    .message-bubble {
+      max-width: 100%;
+    }
+
+    .message-input {
+      flex-direction: column;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .popup-overlay {
+      left: 0;
+      padding: 16px;
+    }
+
+    .popup-box {
+      width: calc(100vw - 32px);
+      max-height: calc(100vh - 32px);
+      border-radius: 18px;
+    }
+
+    .collaboration-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .collaboration-actions .search-box {
+      min-width: 0;
+    }
+  }
+}
+
+@import '../../shared-chat';

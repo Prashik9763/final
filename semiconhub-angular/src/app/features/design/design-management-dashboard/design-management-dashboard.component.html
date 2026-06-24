@@ -1,0 +1,215 @@
+<section class="design-page manager-dashboard">
+  <header class="dashboard-hero">
+    <div class="hero-copy">
+      <span class="eyebrow">Design command center</span>
+      <h1>Design Manager Dashboard</h1>
+      <p>Track your company projects, proposal approvals, engineering capacity, and manufacturing collaboration from one live workspace.</p>
+      <div class="hero-actions">
+        <button class="primary" type="button" (click)="openProjects()">Open Projects</button>
+        <label class="hero-search">
+          <span class="material-icons" aria-hidden="true">search</span>
+          <input type="search" placeholder="Search live projects..." [value]="search()" (input)="setSearch($any($event.target).value)" />
+        </label>
+      </div>
+    </div>
+
+    <aside class="hero-orbit">
+      <div class="orbit-ring" [style.--rate]="completionRate()">
+        <strong>{{ completionRate() }}%</strong>
+        <span>delivery completion</span>
+      </div>
+      <div class="orbit-chip top">{{ inProgressProjects() }} in progress</div>
+      <div class="orbit-chip bottom">{{ pendingApprovals() }} approvals</div>
+    </aside>
+  </header>
+
+  <div class="metric-grid">
+    <article class="metric-card projects">
+      <span class="metric-icon material-icons" aria-hidden="true">developer_board</span>
+      <div>
+        <p>Total Projects</p>
+        <strong>{{ totalProjects() }}</strong>
+        <small>Projects linked to your company</small>
+      </div>
+    </article>
+    <article class="metric-card engineers">
+      <span class="metric-icon material-icons" aria-hidden="true">engineering</span>
+      <div>
+        <p>Design Engineers</p>
+        <strong>{{ engineerCount() }}</strong>
+        <small>Active users in this design company</small>
+      </div>
+    </article>
+    <article class="metric-card partners">
+      <span class="metric-icon material-icons" aria-hidden="true">precision_manufacturing</span>
+      <div>
+        <p>Partners</p>
+        <strong>{{ partnerCount() }}</strong>
+        <small>Live contract-connected partners</small>
+      </div>
+    </article>
+    <article class="metric-card approvals">
+      <span class="metric-icon material-icons" aria-hidden="true">rule</span>
+      <div>
+        <p>Pending Approvals</p>
+        <strong>{{ pendingApprovals() }}</strong>
+        <small>Proposal reviews awaiting action</small>
+      </div>
+    </article>
+  </div>
+
+  <section class="dashboard-grid">
+    <div class="main-column">
+      <article class="panel project-monitor">
+        <div class="section-header panel-heading">
+          <div>
+            <span class="eyebrow">Live delivery</span>
+            <h2>Project Monitoring</h2>
+          </div>
+          <button class="ghost-button" type="button" (click)="openProjects()">View All</button>
+        </div>
+
+        @if (loading()) {
+          <p class="loading">Loading your company project monitoring data...</p>
+        } @else if (error()) {
+          <p class="error">{{ error() }}</p>
+        } @else {
+          <div class="table-wrapper scroll-five">
+            <table>
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Project</th>
+                  <th>Coordinator</th>
+                  <th>Status</th>
+                  <th>Timeline</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (project of filteredProjects(); track trackByProject($index, project)) {
+                  <tr>
+                    <td><span class="project-code">{{ projectCode(project.projectId) }}</span></td>
+                    <td>
+                      <strong>{{ project.projectName }}</strong>
+                      <small>{{ project.proposalTitle || 'No proposal label' }}</small>
+                    </td>
+                    <td>{{ project.coordinatorName || 'Coordinator assignment pending' }}</td>
+                    <td><span class="status" [ngClass]="statusClass(project.projectStatus)">{{ project.projectStatus || 'Pending' }}</span></td>
+                    <td>{{ project.startDate || project.endDate ? ((project.startDate || 'TBD') + ' - ' + (project.endDate || 'TBD')) : 'TBD' }}</td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="5">
+                      <div class="empty-dashboard-state">
+                        <span class="material-icons" aria-hidden="true">inventory_2</span>
+                        <strong>No projects yet</strong>
+                        <p>Once your company creates projects, they will appear here. No other company's projects are shown.</p>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </article>
+
+      <article class="panel management-summary">
+        <div class="section-header panel-heading">
+          <div>
+            <span class="eyebrow">Portfolio snapshot</span>
+            <h2>Management Focus</h2>
+          </div>
+          <span class="summary-pill">{{ activeProjects().length }} active projects</span>
+        </div>
+
+        <div class="summary-matrix">
+          @for (signal of managementSignals(); track signal.label) {
+            <div class="summary-card">
+              <span>{{ signal.label }}</span>
+              <strong>{{ signal.value }}</strong>
+              <p>{{ signal.helper }}</p>
+            </div>
+          }
+        </div>
+
+        <div class="focus-list">
+          @for (project of focusProjects(); track trackByProject($index, project)) {
+            <div class="focus-item">
+              <div>
+                <strong>{{ project.projectName }}</strong>
+                <p>{{ project.coordinatorName || 'Coordinator assignment pending' }}</p>
+              </div>
+              <span class="status" [ngClass]="statusClass(project.projectStatus)">{{ project.projectStatus || 'Pending' }}</span>
+            </div>
+          } @empty {
+            <div class="empty-focus">
+              <span class="material-icons" aria-hidden="true">work_outline</span>
+              <div>
+                <strong>No priority projects yet</strong>
+                <p>The management queue will appear here once projects are available.</p>
+              </div>
+            </div>
+          }
+        </div>
+      </article>
+    </div>
+
+    <aside class="insight-column">
+      <article class="panel pipeline-card">
+        <span class="eyebrow">Pipeline health</span>
+        <h2>Status Mix</h2>
+        <div class="pipeline-bars">
+          <div>
+            <span>In Progress</span>
+            <strong>{{ inProgressProjects() }}</strong>
+          </div>
+          <div>
+            <span>Completed</span>
+            <strong>{{ completedProjects() }}</strong>
+          </div>
+          <div>
+            <span>Pending</span>
+            <strong>{{ pendingProjects() }}</strong>
+          </div>
+          <div>
+            <span>Milestones</span>
+            <strong>{{ milestoneCount() }}</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel activity-card">
+        <span class="eyebrow">Recent signals</span>
+        <h2>Alerts</h2>
+        @for (alert of recentAlerts(); track alert.notificationId) {
+          <div class="activity-item">
+            <span class="dot"></span>
+            <div>
+              <strong>{{ alert.title }}</strong>
+              <p>{{ alert.description }}</p>
+            </div>
+          </div>
+        } @empty {
+          <p class="quiet-state">No unread alerts for this account.</p>
+        }
+      </article>
+
+      <article class="panel activity-card">
+        <span class="eyebrow">Milestones</span>
+        <h2>Upcoming Work</h2>
+        @for (milestone of recentMilestones(); track milestone.milestoneId) {
+          <div class="activity-item">
+            <span class="dot amber"></span>
+            <div>
+              <strong>{{ milestone.milestoneName }}</strong>
+              <p>{{ milestone.projectName }} - {{ milestone.targetDate || 'No date' }}</p>
+            </div>
+          </div>
+        } @empty {
+          <p class="quiet-state">No milestones are linked to this company yet.</p>
+        }
+      </article>
+    </aside>
+  </section>
+</section>

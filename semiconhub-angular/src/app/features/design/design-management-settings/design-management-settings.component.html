@@ -1,0 +1,65 @@
+<section class="design-page">
+  <header class="page-header">
+    <div>
+      <h1>Settings</h1>
+      <p>Manage your Design House profile, security settings, and platform defaults.</p>
+    </div>
+  </header>
+
+  @if (success()) { <p class="success">{{ success() }}</p> }
+  @if (error()) { <p class="error">{{ error() }}</p> }
+
+  <div class="settings-grid">
+    <section class="panel">
+      <h2>Profile Settings</h2>
+      <form class="form-grid" [formGroup]="companyForm">
+        <label>Company Name<input formControlName="companyName" /></label>
+        <label>Email Address<input formControlName="email" /></label>
+        <label>Industry<input formControlName="industry" /></label>
+        <label>Contact Number<input formControlName="contactNumber" /></label>
+        <label>Country<input formControlName="country" /></label>
+        <label class="full-span">Address<textarea formControlName="address"></textarea></label>
+        <div class="actions full-span">
+          <button type="button" (click)="saveCompany()">Save Changes</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Platform Settings</h2>
+      <div class="form-grid">
+        <label>RFQ Expiry Duration
+          <select #expirySelect (change)="updatePlatformSetting('rfqExpiryDuration', expirySelect.value)">
+            <option [selected]="platformSettings().rfqExpiryDuration === '7 days'">7 days</option>
+            <option [selected]="platformSettings().rfqExpiryDuration === '14 days'">14 days</option>
+            <option [selected]="platformSettings().rfqExpiryDuration === '30 days'">30 days</option>
+          </select>
+        </label>
+        <label>Maximum File Upload
+          <select #uploadSelect (change)="updatePlatformSetting('maxFileUpload', uploadSelect.value)">
+            <option [selected]="platformSettings().maxFileUpload === '10 MB'">10 MB</option>
+            <option [selected]="platformSettings().maxFileUpload === '25 MB'">25 MB</option>
+            <option [selected]="platformSettings().maxFileUpload === '50 MB'">50 MB</option>
+          </select>
+        </label>
+        <label class="full-span">Password Policy
+          <input [value]="platformSettings().passwordPolicy" (input)="updatePlatformSetting('passwordPolicy', $any($event.target).value)" />
+        </label>
+      </div>
+      <div class="actions platform-actions">
+        <button type="button" (click)="saveCompany()">Update Platform</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Security Settings</h2>
+      <form class="form-grid" [formGroup]="passwordForm">
+        <label>Current Password<input type="password" formControlName="oldPassword" /></label>
+        <label>New Password<input type="password" formControlName="newPassword" /></label>
+        <div class="actions full-span">
+          <button type="button" (click)="changePassword()">Change Password</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</section>

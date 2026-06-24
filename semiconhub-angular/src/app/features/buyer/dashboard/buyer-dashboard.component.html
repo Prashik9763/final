@@ -1,0 +1,131 @@
+<div class="page-header">
+  <h1 class="page-title">Buyer Procurement Dashboard</h1>
+  <p class="page-subtitle">Monitor RFQs, suppliers and semiconductor sourcing activities.</p>
+</div>
+
+<div class="metrics-grid">
+  <div class="metric-card">
+    <div class="card-icon rfq-icon">
+      <span class="material-icons">request_page</span>
+    </div>
+    <div class="card-content">
+      <h3>Total RFQs</h3>
+      <p class="metric-value">{{ totalRfqs() }}</p>
+    </div>
+  </div>
+
+  <div class="metric-card">
+    <div class="card-icon quote-icon">
+      <span class="material-icons">receipt_long</span>
+    </div>
+    <div class="card-content">
+      <h3>Pending Responses</h3>
+      <p class="metric-value">{{ pendingResponses() }}</p>
+    </div>
+  </div>
+
+  <div class="metric-card">
+    <div class="card-icon project-icon">
+      <span class="material-icons">folder_special</span>
+    </div>
+    <div class="card-content">
+      <h3>Approved Partners</h3>
+      <p class="metric-value">{{ approvedPartners() }}</p>
+    </div>
+  </div>
+
+  <div class="metric-card">
+    <div class="card-icon spend-icon">
+      <span class="material-icons">payments</span>
+    </div>
+    <div class="card-content">
+      <h3>Contracts Active</h3>
+      <p class="metric-value">{{ activeContracts() }}</p>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-panel quick-actions-panel">
+  <div class="panel-header">
+    <h2>Quick Actions</h2>
+  </div>
+  <div class="quick-actions-grid">
+    <a class="action-card" routerLink="/buyer/rfqs">
+      <span class="material-icons">post_add</span>
+      <div>
+        <h3>Create RFQ</h3>
+        <p>Send quotation requests to suppliers.</p>
+      </div>
+    </a>
+    <a class="action-card" routerLink="/buyer/requirements/create">
+      <span class="material-icons">assignment_add</span>
+      <div>
+        <h3>Submit Requirement</h3>
+        <p>Add sourcing and procurement needs.</p>
+      </div>
+    </a>
+    <a class="action-card" routerLink="/buyer/contracts">
+      <span class="material-icons">assignment</span>
+      <div>
+        <h3>Contracts</h3>
+        <p>Review live contract requests and status.</p>
+      </div>
+    </a>
+
+  </div>
+</div>
+
+<div class="dashboard-content-grid">
+  <div class="dashboard-panel rfq-panel">
+    <div class="panel-header">
+      <h2>Recent RFQ Activities</h2>
+    </div>
+    <div class="rfq-table">
+      <div class="rfq-row rfq-head">
+        <span>RFQ No.</span>
+        <span>Chip</span>
+        <span>Supplier</span>
+        <span>Status</span>
+        <span>Lead Time</span>
+      </div>
+      @if (recentRfqs().length) {
+        @for (rfq of recentRfqs(); track rfq.rfqId) {
+          <div class="rfq-row">
+            <span>{{ rfq.rfqNumber }}</span>
+            <span>{{ rfq.chip }}</span>
+            <span>{{ rfq.supplier }}</span>
+            <span><strong class="status-badge" [ngClass]="rfq.status.toLowerCase()">{{ rfq.status }}</strong></span>
+            <span>{{ rfq.leadTime }}</span>
+          </div>
+        }
+      } @else {
+        <div class="rfq-row empty-row">
+          <span>No RFQs yet</span>
+          <span>Submit your first buyer RFQ to see it here.</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="dashboard-panel notifications-panel">
+    <div class="panel-header">
+      <h2>Notifications & Alerts</h2>
+    </div>
+    <div class="notification-list">
+      @if (notifications().length) {
+        @for (notification of notifications(); track notification.id) {
+          <div class="notification-card">
+            <span class="material-icons">notifications</span>
+            <p>{{ notification.message }}</p>
+          </div>
+        }
+      } @else {
+        <div class="notification-card empty-row">
+          <span class="material-icons">notifications_off</span>
+          <p>No buyer notifications yet.</p>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+

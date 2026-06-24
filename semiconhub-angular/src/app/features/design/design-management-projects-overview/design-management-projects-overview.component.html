@@ -1,0 +1,199 @@
+<section class="design-page">
+  <header class="page-header projects-overview-heading">
+    <h1>Projects Overview</h1>
+  </header>
+
+  <div class="stats-grid">
+    <article class="stats-card">
+      <h3>Active Projects</h3>
+      <p class="value">{{ totalElements() }}</p>
+      <p>Live project records</p>
+    </article>
+    <article class="stats-card">
+      <h3>In Progress</h3>
+      <p class="value">{{ inProgressCount() }}</p>
+      <p>Execution underway</p>
+    </article>
+    <article class="stats-card">
+      <h3>Completed</h3>
+      <p class="value">{{ completedCount() }}</p>
+      <p>Delivery complete</p>
+    </article>
+    <article class="stats-card">
+      <h3>Pending</h3>
+      <p class="value">{{ pendingCount() }}</p>
+      <p>Awaiting kickoff</p>
+    </article>
+  </div>
+
+  <div class="table-card">
+    <div class="section-header">
+      <h2>Active Projects</h2>
+      <div class="actions project-table-actions">
+        <div class="search-box">
+          <input #searchBox type="text" placeholder="Search projects..." (input)="updateSearch(searchBox.value)" />
+        </div>
+        <button class="primary" type="button" (click)="openProjectModal()">+ Create Project</button>
+      </div>
+    </div>
+
+    @if (success()) {
+      <p class="success">{{ success() }}</p>
+    }
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    @if (loading()) {
+      <p class="message">Loading active projects...</p>
+    } @else {
+      <div class="table-wrapper scroll-five">
+        <table>
+          <thead>
+            <tr>
+              <th (click)="sortBy('projectId')">Project Code</th>
+              <th (click)="sortBy('projectName')">Project Name</th>
+              <th>Coordinator</th>
+              <th>Engineer</th>
+              <th (click)="sortBy('projectStatus')">Status</th>
+              <th (click)="sortBy('endDate')">Timeline</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (project of projects(); track project.projectId) {
+              <tr>
+                <td>{{ projectCode(project.projectId) }}</td>
+                <td>{{ project.projectName }}</td>
+                <td>{{ project.proposalTitle || 'Coordinator linked' }}</td>
+                <td>{{ project.projectDescription || 'Engineer assignment pending' }}</td>
+                <td><span class="status" [ngClass]="statusClass(project.projectStatus)">{{ project.projectStatus }}</span></td>
+                <td>{{ project.endDate ? (project.endDate | date:'dd MMM yyyy') : 'TBD' }}</td>
+                <td>
+                  <button class="action-icon neutral" type="button" aria-label="View project" title="View" (click)="showProjectDetails(project.projectId)">
+                    <span class="material-icons" aria-hidden="true">visibility</span>
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7">No projects match the current search.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <div class="pagination">
+      <button class="pager-arrow" type="button" aria-label="Previous page" (click)="goToPage(-1)">&#8249;</button>
+      <span class="pager-current">{{ query().page + 1 }} / {{ totalPages() || 1 }}</span>
+      <button class="pager-arrow" type="button" aria-label="Next page" (click)="goToPage(1)">&#8250;</button>
+    </div>
+  </div>
+
+  @if (showForm()) {
+    <div class="modal-overlay" (click)="closeProjectModal()">
+      <div class="modal-card project-modal" (click)="$event.stopPropagation()">
+        <div class="section-header">
+          <h2>Create New Project</h2>
+          <button class="secondary" type="button" (click)="closeProjectModal()">Close</button>
+        </div>
+
+        <form class="form-grid" [formGroup]="form">
+          <div class="field">
+            <label for="proposalId">Proposal</label>
+            <select id="proposalId" formControlName="proposalId">
+              <option value="">Select proposal</option>
+              @for (proposal of proposals(); track proposal.proposalId) {
+                <option [value]="proposal.proposalId">{{ proposal.proposalTitle }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="projectName">Project Name</label>
+            <input id="projectName" type="text" formControlName="projectName" />
+          </div>
+          <div class="field">
+            <label for="projectStatus">Status</label>
+            <select id="projectStatus" formControlName="projectStatus">
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="PENDING">Pending</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="startDate">Start Date</label>
+            <input id="startDate" type="date" formControlName="startDate" [attr.min]="todayIso()" />
+            @if (dateError('startDate')) {
+              <small class="error">{{ dateError('startDate') }}</small>
+            }
+          </div>
+          <div class="field">
+            <label for="endDate">End Date</label>
+            <input id="endDate" type="date" formControlName="endDate" [attr.min]="todayIso()" />
+            @if (dateError('endDate')) {
+              <small class="error">{{ dateError('endDate') }}</small>
+            }
+          </div>
+          <div class="field full-width">
+            <label for="projectDescription">Project Description</label>
+            <textarea id="projectDescription" formControlName="projectDescription"></textarea>
+          </div>
+        </form>
+
+        <div class="actions modal-actions">
+          <button class="secondary" type="button" (click)="closeProjectModal()">Cancel</button>
+          <button class="primary" type="button" (click)="save()" [disabled]="saving() || form.invalid">
+            {{ saving() ? 'Creating...' : 'Create Project' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (selectedProject()) {
+    <div class="modal-overlay" (click)="closeProjectDetails()">
+      <div class="modal-card project-detail-modal" (click)="$event.stopPropagation()">
+        <div class="section-header">
+          <div>
+            <h2>Project Details</h2>
+            <p class="modal-subtitle">{{ selectedProjectCode() }}</p>
+          </div>
+          <button class="secondary" type="button" (click)="closeProjectDetails()">Close</button>
+        </div>
+
+        <div class="detail-grid">
+          <div>
+            <span class="detail-label">Project Code</span>
+            <strong>{{ selectedProjectCode() }}</strong>
+          </div>
+          <div>
+            <span class="detail-label">Project Name</span>
+            <strong>{{ selectedProject()?.projectName }}</strong>
+          </div>
+          <div>
+            <span class="detail-label">Coordinator</span>
+            <strong>{{ selectedProject()?.coordinatorName || selectedProject()?.proposalTitle || 'Coordinator linked' }}</strong>
+          </div>
+          <div>
+            <span class="detail-label">Proposal</span>
+            <strong>{{ selectedProject()?.proposalTitle || 'No proposal linked' }}</strong>
+          </div>
+          <div>
+            <span class="detail-label">Status</span>
+            <strong>{{ selectedProject()?.projectStatus }}</strong>
+          </div>
+          <div>
+            <span class="detail-label">Timeline</span>
+            <strong>{{ selectedProject()?.startDate || 'TBD' }} -> {{ selectedProject()?.endDate || 'TBD' }}</strong>
+          </div>
+          <div class="full-width">
+            <span class="detail-label">Description</span>
+            <strong>{{ selectedProject()?.projectDescription || 'No description available.' }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</section>

@@ -1,0 +1,169 @@
+@import '../design-page.shared';
+
+.employee-record-actions {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.employee-record-actions input {
+  width: min(22rem, 48vw);
+  min-width: 16rem;
+}
+
+.employee-record-actions button {
+  white-space: nowrap;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: grid;
+  place-items: center;
+  z-index: 1000;
+  padding: 24px;
+}
+
+.modal-card {
+  width: min(56rem, calc(100vw - 48px));
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  background: #fff;
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+}
+
+.users-modal {
+  width: min(62rem, calc(100vw - 48px));
+}
+
+.users-modal .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.users-modal label {
+  display: grid;
+  gap: 8px;
+  color: #1e293b;
+  font-weight: 600;
+}
+
+.users-modal input,
+.users-modal select {
+  border: 1px solid #dbe3ef;
+  border-radius: 14px;
+  padding: 14px 16px;
+  width: 100%;
+}
+
+.users-modal .full-span {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}
+
+.users-roles-page .page-header.compact {
+  margin-bottom: 1.25rem;
+}
+
+.users-roles-page .action-icon {
+  width: 1.85rem;
+  height: 1.85rem;
+  min-width: 1.85rem;
+  border-radius: 8px;
+}
+
+.users-roles-page .action-icon .material-icons {
+  font-size: 0.95rem;
+}
+
+.users-roles-page td.actions {
+  display: table-cell;
+  white-space: nowrap;
+}
+
+.users-roles-page td.actions .action-icon + .action-icon {
+  margin-left: 0.5rem;
+}
+
+.users-roles-page th {
+  background: #f8fafc;
+  color: #1e293b;
+  border-bottom: 2px solid #cbd5e1;
+  box-shadow: 0 1px 0 #e2e8f0;
+}
+
+.users-roles-page .table-wrapper.scroll-five th {
+  box-shadow: 0 2px 0 #cbd5e1, 0 8px 16px rgba(15, 23, 42, 0.04);
+}
+
+.users-roles-page .pagination {
+  justify-content: flex-end;
+  margin-top: 2rem;
+}
+
+.users-roles-page .pagination > span.pager-current {
+  min-width: 4.5rem;
+  min-height: 2.75rem;
+  justify-content: center;
+  border-color: #cbd5e1;
+  background: #fff;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+}
+
+.users-roles-page .pager-arrow {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 14px;
+  display: inline-grid;
+  place-items: center;
+  background: #e2e8f0;
+  color: #0f172a;
+  font-size: 1.55rem;
+  line-height: 1;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+}
+
+.users-roles-page .pager-arrow:not(:disabled):hover {
+  background: #0f766e;
+  color: #fff;
+}
+
+.users-roles-page .pager-arrow:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.users-roles-page .pager-arrow:disabled:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+@media (max-width: 760px) {
+  .employee-record-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .employee-record-actions input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .modal-overlay {
+    padding: 16px;
+  }
+
+  .modal-card {
+    width: calc(100vw - 32px);
+    max-height: calc(100vh - 32px);
+    border-radius: 18px;
+  }
+
+  .users-modal .form-grid {
+    grid-template-columns: 1fr;
+  }
+}

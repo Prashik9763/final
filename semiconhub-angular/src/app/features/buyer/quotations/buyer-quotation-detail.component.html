@@ -1,0 +1,58 @@
+<section class="buyer-page">
+  <div class="page-header">
+    <div>
+      <h1>Quotation Detail</h1>
+      <p>Review the supplier quote in full before deciding to approve or reject.</p>
+    </div>
+    <a class="inline-link" routerLink="/buyer/quotations">Back to Quotations</a>
+  </div>
+
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+  <p class="success" *ngIf="success()">{{ success() }}</p>
+
+  <div class="panel" *ngIf="loading()">Loading quotation details...</div>
+
+  <div class="detail-grid" *ngIf="quotation() as quotation">
+    <div class="panel summary-panel">
+      <div class="summary-header">
+        <div>
+          <h2>{{ quotation.quotedByName }}</h2>
+          <p>RFQ {{ quotation.rfqId }} · {{ quotation.status }}</p>
+        </div>
+        <span class="badge">{{ quotation.status }}</span>
+      </div>
+
+      <div class="summary-cards">
+        <article>
+          <span>Quoted Price</span>
+          <strong>{{ quotation.quotedPrice | currency:'USD' }}</strong>
+        </article>
+        <article>
+          <span>Estimated Delivery</span>
+          <strong>{{ quotation.estimatedDelivery || 'Not provided' }}</strong>
+        </article>
+        <article>
+          <span>Supplier</span>
+          <strong>{{ quotation.quotedByName || 'Unknown' }}</strong>
+        </article>
+        <article>
+          <span>RFQ</span>
+          <strong>{{ quotation.rfqId }}</strong>
+        </article>
+      </div>
+
+      <div class="summary-note">
+        <p>This quotation can now be reviewed end-to-end from a dedicated detail page rather than only via quick approve or reject actions.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Proposal Notes</h2>
+      <p>{{ quotation.remarks || 'No remarks were provided by the supplier.' }}</p>
+      <div class="actions">
+        <button type="button" (click)="approve()">Approve</button>
+        <button type="button" class="danger" (click)="reject()">Reject</button>
+      </div>
+    </div>
+  </div>
+</section>

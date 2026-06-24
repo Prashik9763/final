@@ -1,0 +1,47 @@
+// Design tokens ported from legacy CSS variables
+$primary: #2563eb;
+$primary-dark: #1d4ed8;
+$sidebar-bg: #020617;
+
+$success: #16a34a;
+$warning: #f59e0b;
+$danger: #dc2626;
+
+$text-primary: #0f172a;
+$text-secondary: #64748b;
+
+$border-color: #e2e8f0;
+$page-bg: #f8fafc;
+$card-bg: #ffffff;
+
+$shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
+$shadow-md: 0 10px 24px rgba(15, 23, 42, 0.08);
+
+$radius-sm: 8px;
+$radius-md: 14px;
+$radius-lg: 18px;
+
+$transition: all 0.25s ease;
+$sidebar-width: 220px;
+
+// CSS custom properties definition for runtime usage if needed
+:root {
+  --primary: #{$primary};
+  --primary-dark: #{$primary-dark};
+  --sidebar-bg: #{$sidebar-bg};
+  --success: #{$success};
+  --warning: #{$warning};
+  --danger: #{$danger};
+  --text-primary: #{$text-primary};
+  --text-secondary: #{$text-secondary};
+  --border-color: #{$border-color};
+  --page-bg: #{$page-bg};
+  --card-bg: #{$card-bg};
+  --shadow-sm: #{$shadow-sm};
+  --shadow-md: #{$shadow-md};
+  --radius-sm: #{$radius-sm};
+  --radius-md: #{$radius-md};
+  --radius-lg: #{$radius-lg};
+  --transition: #{$transition};
+  --sidebar-width: #{$sidebar-width};
+}

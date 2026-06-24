@@ -1,0 +1,96 @@
+<section class="design-page communications-page">
+  <header class="page-header">
+    <div>
+      <h1>Communications Hub</h1>
+      <p>Continue live project conversations with buyers, engineers, and project partners using the real messaging API.</p>
+    </div>
+  </header>
+
+  <div class="stats-grid">
+    <article class="stats-card">
+      <h3>Conversations</h3>
+      <p class="value">{{ conversationCount() }}</p>
+      <p>Active communication threads</p>
+    </article>
+    <article class="stats-card">
+      <h3>Unread Messages</h3>
+      <p class="value">{{ unreadCount() }}</p>
+      <p>Pending responses</p>
+    </article>
+    <article class="stats-card">
+      <h3>Contacts</h3>
+      <p class="value">{{ engineerCount() }}</p>
+      <p>Available buyer, engineer, and coordinator contacts</p>
+    </article>
+    <article class="stats-card">
+      <h3>Discussions</h3>
+      <p class="value">{{ discussionCount() }}</p>
+      <p>Ongoing collaborations and buyer threads</p>
+    </article>
+  </div>
+
+  @if (error()) {
+    <div class="table-card"><p class="error">{{ error() }}</p></div>
+  }
+  @if (success()) {
+    <div class="table-card"><p class="success">{{ success() }}</p></div>
+  }
+
+  <div class="chat-layout">
+    <div class="table-card chat-sidebar">
+      <div class="section-header">
+        <h2>Communication Partners</h2>
+      </div>
+      <div class="search-box chat-search">
+        <input #searchBox type="text" placeholder="Search buyers, engineers, or coordinators..." (input)="search.set(searchBox.value)" />
+      </div>
+
+      @if (loading()) {
+        <p class="message">Loading chats...</p>
+      } @else {
+        <div class="chat-list">
+          @for (contact of contacts(); track contact.userId) {
+            <button class="chat-user" type="button" [class.active-user]="contact.userId === activeContactId()" (click)="selectContact(contact.userId)">
+              <div class="user-avatar">{{ initials(contact.userName) }}</div>
+              <div class="user-info">
+                <h4>{{ contact.userName }}</h4>
+                <p>{{ contact.subtitle }}</p>
+              </div>
+            </button>
+          } @empty {
+            <p class="message">No buyer or design partner conversations are available yet.</p>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="table-card chat-box">
+      <div class="section-header">
+        <div>
+          <h2>{{ activeContact()?.userName || 'Select a conversation' }}</h2>
+          <p class="chat-subtitle">{{ activeContact()?.roleName || 'Buyer, coordinator, and design partner threads' }}</p>
+        </div>
+        @if (lastUpdated()) {
+          <span class="live-indicator">Live {{ lastUpdated() | date:'shortTime' }}</span>
+        }
+      </div>
+
+      <div class="messages">
+        @for (message of activeMessages(); track trackByMessage($index, message)) {
+          <div class="message-bubble" [class.sent]="isSent(message)" [class.received]="!isSent(message)">
+            <p>{{ message.messageText }}</p>
+            <strong>{{ isSent(message) ? 'You' : message.senderName }}</strong>
+            <span>{{ message.sentAt | date:'shortTime' }}</span>
+          </div>
+        } @empty {
+          <p class="message">Choose a contact from the left to view and continue the thread.</p>
+        }
+      </div>
+
+      <form class="message-input" [formGroup]="form" (ngSubmit)="sendMessage()">
+        <input type="text" formControlName="messageText" placeholder="Type your message..." />
+        <button class="primary" type="submit" [disabled]="sending() || !activeContact()">{{ sending() ? 'Sending...' : 'Send' }}</button>
+      </form>
+    </div>
+  </div>
+</section>

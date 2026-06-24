@@ -1,0 +1,330 @@
+@import '../manufacturer-page.shared.scss';
+
+.stats-grid,
+.updates-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.updates-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.stat-card strong {
+  display: block;
+  font-size: 2.25rem;
+  margin: 0.5rem 0;
+}
+
+table {
+  width: 100%;
+}
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.action-icon.chat {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.status-pill {
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.progress {
+  background: rgba(37, 99, 235, 0.12);
+  color: #2563eb;
+}
+
+.completed {
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+}
+
+.rejected {
+  background: rgba(220, 38, 38, 0.12);
+  color: #b91c1c;
+}
+
+.update-card span {
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.communication-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--sidebar-width);
+  display: grid;
+  place-items: center;
+  background: rgba(15, 23, 42, 0.4);
+  z-index: 950;
+  padding: 1rem;
+}
+
+.overlay.wide {
+  align-items: center;
+}
+
+.modal-card,
+.chat-modal {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+}
+
+.modal-card {
+  width: min(32rem, 100%);
+  padding: 1.5rem;
+}
+
+.chat-modal {
+  width: min(70rem, calc(100vw - var(--sidebar-width) - 3rem));
+  padding: 1.1rem;
+  max-height: min(78vh, 44rem);
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.close-button {
+  min-width: auto;
+  padding: 0.5rem 0.8rem;
+}
+
+.file-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.file-item {
+  padding: 0.9rem 1rem;
+  border: 1px solid #dbe2ea;
+  border-radius: 1rem;
+  background: #f8fafc;
+}
+
+.popup-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.communication-layout {
+  display: grid;
+  grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr);
+  gap: 1rem;
+  height: min(56vh, 32rem);
+  min-height: 0;
+}
+
+.contacts-panel,
+.chat-box {
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 1rem;
+  min-height: 0;
+}
+
+.panel-header {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.contact-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  text-align: left;
+  min-width: 0;
+}
+
+.contact-row span:last-child {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.contact-row strong,
+.contact-row small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.active-contact {
+  background: #dbeafe;
+}
+
+.avatar {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  background: #111827;
+  color: #fff;
+  font-weight: 700;
+}
+
+.chat-box {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: 1rem;
+  overflow: hidden;
+}
+
+.chat-user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.messages {
+  overflow: auto;
+  padding-right: 0.5rem;
+  min-height: 0;
+}
+
+.message {
+  max-width: 65%;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  margin-bottom: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.received {
+  background: #fff;
+}
+
+.sent {
+  background: #111827;
+  color: #fff;
+  margin-left: auto;
+}
+
+.message span {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.message-form {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.message-form input {
+  flex: 1;
+  min-width: 0;
+}
+
+.message-form button {
+  flex: 0 0 auto;
+}
+
+.document-panel {
+  min-height: 0;
+}
+
+.document-panel .file-list {
+  max-height: 8rem;
+  overflow: auto;
+}
+
+.compact {
+  margin-bottom: 0.75rem;
+}
+
+@media (max-width: 1100px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .updates-grid,
+  .communication-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .communication-layout {
+    height: min(64vh, 38rem);
+  }
+
+  .contacts-panel {
+    max-height: 15rem;
+    overflow: auto;
+  }
+}
+
+@media (max-width: 992px) {
+  .overlay {
+    left: 90px;
+  }
+
+  .chat-modal {
+    width: min(58rem, calc(100vw - 90px - 2rem));
+  }
+}
+
+@media (max-width: 768px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .communication-card,
+  .popup-actions,
+  .message-form {
+    flex-direction: column;
+  }
+
+  .message {
+    max-width: 100%;
+  }
+
+  .overlay {
+    left: 0;
+  }
+
+  .chat-modal {
+    width: calc(100vw - 2rem);
+    max-height: calc(100vh - 2rem);
+  }
+}
+
+@import '../../shared-chat';

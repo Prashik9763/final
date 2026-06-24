@@ -1,0 +1,64 @@
+<section class="buyer-page proposal-hub">
+  <div class="page-header">
+    <div>
+      <h1>Proposal Hub</h1>
+      <p>Review proposal requests, track NDA state, and open the dedicated proposal response screen.</p>
+    </div>
+    <a class="inline-link" routerLink="/buyer/custom-design">Go to custom design</a>
+  </div>
+
+  <div class="summary-grid">
+    <article class="summary-card"><span>Total</span><strong>{{ total() }}</strong></article>
+    <article class="summary-card"><span>Active</span><strong>{{ active() }}</strong></article>
+    <article class="summary-card"><span>Pending</span><strong>{{ pending() }}</strong></article>
+    <article class="summary-card"><span>Approved</span><strong>{{ approved() }}</strong></article>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header history-header">
+      <div>
+        <h2>Buyer Proposals</h2>
+        <p>Use this hub to enter the dedicated proposal response screen.</p>
+      </div>
+      <label class="history-search">
+        <span class="material-icons" aria-hidden="true">search</span>
+        <input [value]="search()" (input)="search.set($any($event.target).value)" placeholder="Search proposals" />
+      </label>
+    </div>
+
+    <div class="table-wrap" *ngIf="!loading(); else loadingTpl">
+      <table>
+        <thead>
+          <tr>
+            <th>Project</th>
+            <th>Design Company</th>
+            <th>Status</th>
+            <th>Workflow</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of filteredProposals()">
+            <td>{{ projectName(item.projectId) }}</td>
+            <td>{{ designCompanyName(item.manufacturerCompanyId) }}</td>
+            <td><span class="status-badge" [ngClass]="statusClass(item.collaborationStatus)">{{ item.collaborationStatus }}</span></td>
+            <td>
+              <span class="workflow-pill">{{ workflowStage(item.collaborationStatus, item.ndaStatus) }}</span>
+              <a class="inline-link" [routerLink]="['/buyer/proposals', item.projectId]">Open proposal response</a>
+              <a
+                class="inline-link chat-link"
+                *ngIf="canChat(item)"
+                routerLink="/buyer/communication"
+                [queryParams]="{ supplierId: item.manufacturerCompanyId, projectId: item.projectId }">
+                Chat
+              </a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <ng-template #loadingTpl>
+    <p class="loading">Loading proposal hub...</p>
+  </ng-template>
+</section>

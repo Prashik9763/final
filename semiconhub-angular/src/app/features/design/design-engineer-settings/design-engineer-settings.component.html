@@ -1,0 +1,98 @@
+<section class="design-page">
+  <header class="page-header">
+    <div>
+      <h1>Settings</h1>
+      <p>Manage your engineer profile, company information, notification controls, and account security.</p>
+    </div>
+  </header>
+
+  <div class="settings-grid">
+    <div class="form-card">
+      <h2>My Profile</h2>
+      <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="form-grid">
+        <label>Full Name <input formControlName="fullName" /></label>
+        <label>Email <input formControlName="email" /></label>
+        <label>Phone Number <input formControlName="phoneNumber" /></label>
+        <label>Role <input formControlName="role" /></label>
+        <label>Department <input formControlName="departmentName" /></label>
+        <label>Company <input formControlName="companyName" /></label>
+        <div class="actions full-span"><button type="submit">Save My Profile</button></div>
+      </form>
+    </div>
+
+    <div class="form-card">
+      <h2>Company Information</h2>
+      <div class="readonly-company">
+        <dl>
+          <div>
+            <dt>Company</dt>
+            <dd>{{ company()?.companyName || currentUser()?.companyName || 'Not available' }}</dd>
+          </div>
+          <div>
+            <dt>Employee</dt>
+            <dd>{{ currentUser()?.fullName || 'Not available' }}</dd>
+          </div>
+          <div>
+            <dt>Role</dt>
+            <dd>{{ roleLabel() }}</dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd>{{ currentUser()?.status || 'Not available' }}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h2>Notification Preferences</h2>
+      <p class="helper-text">Notification choices are saved to your account and restored across sessions.</p>
+      <form [formGroup]="preferencesForm" (ngSubmit)="savePreferences()" class="preference-list">
+        <label class="toggle-row">
+          <span>
+            <strong>Email Notifications</strong>
+            <small>Receive account and engineering updates by email.</small>
+          </span>
+          <input type="checkbox" formControlName="emailNotifications" />
+        </label>
+        <label class="toggle-row">
+          <span>
+            <strong>Feasibility Alerts</strong>
+            <small>Highlight requirement reviews and feasibility status changes.</small>
+          </span>
+          <input type="checkbox" formControlName="feasibilityAlerts" />
+        </label>
+        <label class="toggle-row">
+          <span>
+            <strong>Proposal Updates</strong>
+            <small>Track proposal submission and approval activity.</small>
+          </span>
+          <input type="checkbox" formControlName="proposalUpdates" />
+        </label>
+        <label class="toggle-row">
+          <span>
+            <strong>Milestone Reminders</strong>
+            <small>Receive reminders for active and delayed engineering milestones.</small>
+          </span>
+          <input type="checkbox" formControlName="milestoneReminders" />
+        </label>
+        <div class="actions"><button type="submit">Save Notification Preferences</button></div>
+      </form>
+    </div>
+
+    <div class="form-card">
+      <h2>Security Settings</h2>
+      <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="form-grid">
+        <label>Current Password <input type="password" formControlName="currentPassword" /></label>
+        <label>New Password <input type="password" formControlName="newPassword" /></label>
+        <label>Confirm Password <input type="password" formControlName="confirmPassword" /></label>
+        <p class="error full-span" *ngIf="passwordMismatch()">New password and confirmation must match.</p>
+        <div class="actions full-span"><button type="submit">Change Password</button></div>
+      </form>
+    </div>
+  </div>
+
+  <p class="success" *ngIf="success()">{{ success() }}</p>
+  <p class="success" *ngIf="preferenceMessage()">{{ preferenceMessage() }}</p>
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+</section>

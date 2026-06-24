@@ -1,0 +1,76 @@
+<div class="admin-page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">System Settings</h1>
+      <p class="page-subtitle">Manage the platform admin company profile and backend-backed system contact details.</p>
+    </div>
+  </div>
+
+  <div class="admin-notification error" *ngIf="errorMessage()">
+    <span class="material-icons">error_outline</span>
+    <p>{{ errorMessage() }}</p>
+  </div>
+
+  <div class="admin-notification success" *ngIf="successMessage()">
+    <span class="material-icons">check_circle_outline</span>
+    <p>{{ successMessage() }}</p>
+  </div>
+
+  <div class="admin-surface settings-surface">
+    <form [formGroup]="settingsForm" (ngSubmit)="saveSettings()">
+      <div class="settings-grid">
+        <div class="field">
+          <label class="admin-meta-label" for="companyName">Company Name</label>
+          <input id="companyName" class="admin-input" type="text" formControlName="companyName">
+        </div>
+
+        <div class="field">
+          <label class="admin-meta-label" for="companyType">Company Type</label>
+          <input id="companyType" class="admin-input" type="text" formControlName="companyType">
+        </div>
+
+        <div class="field">
+          <label class="admin-meta-label" for="industry">Industry</label>
+          <input id="industry" class="admin-input" type="text" formControlName="industry">
+        </div>
+
+        <div class="field">
+          <label class="admin-meta-label" for="email">Email</label>
+          <input id="email" class="admin-input" type="email" formControlName="email">
+        </div>
+
+        <div class="field">
+          <label class="admin-meta-label" for="contactNumber">Contact Number</label>
+          <input id="contactNumber" class="admin-input" type="text" formControlName="contactNumber">
+        </div>
+
+        <div class="field">
+          <label class="admin-meta-label" for="address">Address</label>
+          <input id="address" class="admin-input" type="text" formControlName="address">
+        </div>
+
+        <div class="field">
+          <label class="admin-meta-label" for="country">Country</label>
+          <input id="country" class="admin-input" type="text" formControlName="country">
+        </div>
+
+        <div class="field">
+          <label class="admin-meta-label" for="gstNumber">GST / Registration</label>
+          <input id="gstNumber" class="admin-input" type="text" formControlName="gstNumber">
+        </div>
+
+        <div class="field">
+          <label class="admin-meta-label" for="status">Status</label>
+          <input id="status" class="admin-input" type="text" formControlName="status">
+        </div>
+      </div>
+
+      <div class="settings-actions">
+        <button class="admin-btn admin-btn-outline" type="button" (click)="reloadSettings()" [disabled]="!companyId() || isLoading() || isSaving()">Reload</button>
+        <button class="admin-btn admin-btn-primary" type="submit" [disabled]="isLoading() || isSaving()">
+          <span>{{ isSaving() ? 'Saving...' : 'Save Settings' }}</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

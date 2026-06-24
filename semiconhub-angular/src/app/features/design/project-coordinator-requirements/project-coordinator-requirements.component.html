@@ -1,0 +1,93 @@
+<section class="design-page">
+  <header class="page-header">
+    <div>
+      <h1>Requirements Management</h1>
+      <p>Review live buyer requirements, filter by keyword, and track coordinator-facing status without reintroducing mock data.</p>
+    </div>
+  </header>
+
+  <div class="stats-grid">
+    <article class="stats-card">
+      <h3>Total Requirements</h3>
+      <p class="value">{{ totalRequirements() }}</p>
+      <p>All buyer requirements</p>
+    </article>
+    <article class="stats-card">
+      <h3>Pending Review</h3>
+      <p class="value">{{ pendingReview() }}</p>
+      <p>Awaiting coordinator review</p>
+    </article>
+    <article class="stats-card">
+      <h3>Assigned</h3>
+      <p class="value">{{ assignedCount() }}</p>
+      <p>Moved forward in the workflow</p>
+    </article>
+    <article class="stats-card">
+      <h3>Completed</h3>
+      <p class="value">{{ completedCount() }}</p>
+      <p>Requirements completed</p>
+    </article>
+  </div>
+
+  <div class="table-card">
+    <div class="section-header">
+      <h2>Buyer Requirements</h2>
+      <div class="actions">
+        <div class="search-box">
+          <input #searchBox type="text" placeholder="Search requirements..." (input)="updateSearch(searchBox.value)" />
+        </div>
+      </div>
+    </div>
+
+    @if (success()) {
+      <p class="success">{{ success() }}</p>
+    }
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    @if (loading()) {
+      <p class="message">Loading requirements...</p>
+    } @else {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th (click)="sortBy('requirementId')">Requirement ID</th>
+              <th (click)="sortBy('buyerCompanyName')">Buyer</th>
+              <th (click)="sortBy('title')">Technology</th>
+              <th (click)="sortBy('category')">Category</th>
+              <th (click)="sortBy('budget')">Budget</th>
+              <th (click)="sortBy('status')">Status</th>
+              <th (click)="sortBy('expectedDeliveryDate')">Expected Delivery</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (requirement of requirements(); track trackByRequirement($index, requirement)) {
+              <tr>
+                <td>{{ requirement.requirementId }}</td>
+                <td>{{ requirement.buyerCompanyName || 'Buyer company' }}</td>
+                <td>{{ requirement.title }}</td>
+                <td>{{ requirement.category || 'General' }}</td>
+                <td>{{ requirement.budget | currency:'USD':'symbol':'1.0-0' }}</td>
+                <td><span class="status" [ngClass]="statusClass(requirement.status)">{{ requirement.status || 'Pending' }}</span></td>
+                <td>{{ requirement.expectedDeliveryDate ? (requirement.expectedDeliveryDate | date:'dd MMM yyyy') : 'TBD' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7">No requirements found for the current filter.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <div class="pagination">
+      <button class="pager-arrow" type="button" aria-label="Previous page" (click)="goToPage(-1)" [disabled]="query().page === 0">&lsaquo;</button>
+      <span class="pager-current">{{ query().page + 1 }} / {{ totalPages() || 1 }}</span>
+      <button class="pager-arrow" type="button" aria-label="Next page" (click)="goToPage(1)" [disabled]="query().page + 1 >= (totalPages() || 1)">&rsaquo;</button>
+    </div>
+  </div>
+
+</section>

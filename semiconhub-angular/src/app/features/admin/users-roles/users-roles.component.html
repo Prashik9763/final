@@ -1,0 +1,265 @@
+<div class="admin-page user-management-container">
+  <!-- Notifications -->
+  <div class="admin-notification error notification" *ngIf="errorMessage()">
+    <span class="material-icons">error_outline</span>
+    <p>{{ errorMessage() }}</p>
+  </div>
+  <div class="admin-notification success notification" *ngIf="successMessage()">
+    <span class="material-icons">check_circle_outline</span>
+    <p>{{ successMessage() }}</p>
+  </div>
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">User Management</h1>
+      <p class="page-subtitle">Configure organization accounts, manage roles, and toggle access states.</p>
+    </div>
+    <button class="admin-btn admin-btn-primary btn btn-primary" (click)="openCreateModal()">
+      <span class="material-icons">person_add</span>
+      <span>Add User</span>
+    </button>
+  </div>
+
+  <!-- Filters & Search Toolbar -->
+  <div class="admin-toolbar toolbar-panel">
+    <div class="admin-search search-box">
+      <div class="admin-search-field">
+        <span class="material-icons search-icon">search</span>
+        <input 
+          type="text" 
+          placeholder="Search users by name, email, role..." 
+          [value]="searchQuery()" 
+          (input)="onSearch($event)"
+        />
+      </div>
+    </div>
+
+    <div class="admin-filters filters-group">
+      <div class="admin-filter filter-item">
+        <label>Filter by Role</label>
+        <select class="admin-select" (change)="onRoleFilterChange($event)">
+          <option value="">All Roles</option>
+          <option *ngFor="let r of roles()" [value]="r.roleName">{{ r.roleName }}</option>
+        </select>
+      </div>
+
+      <div class="admin-filter filter-item">
+        <label>Filter by Company</label>
+        <select class="admin-select" (change)="onCompanyFilterChange($event)">
+          <option value="">All Companies</option>
+          <option *ngFor="let c of companies()" [value]="c.companyId">{{ c.companyName }}</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table Container -->
+  <div class="admin-surface table-card">
+    <div class="loading-overlay" *ngIf="isLoading()">
+      <div class="spinner"></div>
+    </div>
+
+    <div class="admin-table-wrap table-responsive">
+      <table class="admin-table data-table">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Email</th>
+            <th>Organization</th>
+            <th>System Role</th>
+            <th>Status</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of filteredUsers()">
+            <td>
+              <div class="user-info">
+                <div class="avatar">
+                  {{ getInitials(user.fullName) }}
+                </div>
+                <div class="user-details">
+                  <span class="user-name">{{ user.fullName }}</span>
+                  <span class="user-phone" *ngIf="user.phoneNumber">{{ user.phoneNumber }}</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="user-email">{{ user.email }}</span>
+            </td>
+            <td>
+              <span class="company-tag">{{ user.companyName || 'No Company' }}</span>
+            </td>
+            <td>
+              <span class="badge" [ngClass]="getRoleBadgeClass(user.role)">
+                {{ user.role }}
+              </span>
+            </td>
+            <td>
+              <span class="status-indicator" [ngClass]="user.status.toLowerCase()">
+                <span class="status-dot"></span>
+                <span>{{ user.status }}</span>
+              </span>
+            </td>
+            <td class="text-right">
+              <div class="actions-cell">
+                <button class="btn-icon btn-edit" title="Edit User" (click)="openEditModal(user)">
+                  <span class="material-icons">edit</span>
+                </button>
+                <button class="btn-icon btn-delete" title="Delete User" (click)="deleteUser(user)">
+                  <span class="material-icons">delete</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="filteredUsers().length === 0 && !isLoading()">
+            <td colspan="6" class="no-data">
+              <span class="material-icons no-data-icon">person_off</span>
+              <p>No users found matching the selected filters.</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination Footer -->
+    <div class="table-footer">
+      <div class="pagination-info">
+        Showing {{ filteredUsers().length }} of {{ totalElements() }} entries
+      </div>
+      
+      <div class="pagination-controls">
+        <div class="page-size-selector">
+          <label>Page Size:</label>
+          <select [value]="pageSize()" (change)="onPageSizeChange($event)">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+          </select>
+        </div>
+
+        <div class="pagination-buttons">
+          <button class="btn btn-outline" [disabled]="pageIndex() === 0" (click)="prevPage()">
+            <span class="material-icons">chevron_left</span>
+          </button>
+          <span class="page-number">Page {{ pageIndex() + 1 }} of {{ totalPages() || 1 }}</span>
+          <button class="btn btn-outline" [disabled]="pageIndex() >= (totalPages() - 1)" (click)="nextPage()">
+            <span class="material-icons">chevron_right</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Creation/Editing Modal -->
+  <div class="modal-backdrop" *ngIf="showFormModal()">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title">{{ isEditMode() ? 'Edit User Profile' : 'Register New User' }}</h2>
+        <button class="btn-icon close-btn" (click)="closeModal()">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+
+      <form [formGroup]="userForm" (ngSubmit)="saveUser()">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label for="fullName">Full Name</label>
+              <input 
+                id="fullName" 
+                type="text" 
+                formControlName="fullName" 
+                placeholder="John Doe" 
+                class="form-control"
+              />
+              <span class="form-error" *ngIf="userForm.get('fullName')?.touched && userForm.get('fullName')?.invalid">
+                Full name is required (minimum 2 characters).
+              </span>
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email Address</label>
+              <input 
+                id="email" 
+                type="email" 
+                formControlName="email" 
+                placeholder="john.doe@company.com" 
+                class="form-control"
+              />
+              <span class="form-error" *ngIf="userForm.get('email')?.touched && userForm.get('email')?.invalid">
+                Please enter a valid email address.
+              </span>
+            </div>
+
+            <div class="form-group" *ngIf="!isEditMode()">
+              <label for="password">Password</label>
+              <input 
+                id="password" 
+                type="password" 
+                formControlName="password" 
+                placeholder="Enter a secure password" 
+                class="form-control"
+              />
+              <span class="form-error" *ngIf="userForm.get('password')?.touched && userForm.get('password')?.invalid">
+                Password is required (minimum 6 characters).
+              </span>
+            </div>
+
+            <div class="form-group">
+              <label for="phoneNumber">Phone Number</label>
+              <input 
+                id="phoneNumber" 
+                type="text" 
+                formControlName="phoneNumber" 
+                placeholder="+1 (555) 019-2834" 
+                class="form-control"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="roleId">Assign Role</label>
+              <select id="roleId" formControlName="roleId" class="form-control">
+                <option value="" disabled selected>Select Role</option>
+                <option *ngFor="let r of roles()" [value]="r.roleId">{{ r.roleName }}</option>
+              </select>
+              <span class="form-error" *ngIf="userForm.get('roleId')?.touched && userForm.get('roleId')?.invalid">
+                Please select a role.
+              </span>
+            </div>
+
+            <div class="form-group">
+              <label for="companyId">Associate Company</label>
+              <select id="companyId" formControlName="companyId" class="form-control">
+                <option value="" disabled selected>Select Company</option>
+                <option *ngFor="let c of companies()" [value]="c.companyId">{{ c.companyName }}</option>
+              </select>
+              <span class="form-error" *ngIf="userForm.get('companyId')?.touched && userForm.get('companyId')?.invalid">
+                Please select a company.
+              </span>
+            </div>
+
+            <div class="form-group" *ngIf="isEditMode()">
+              <label for="status">User Account Status</label>
+              <select id="status" formControlName="status" class="form-control">
+                <option value="ACTIVE">ACTIVE</option>
+                <option value="INACTIVE">INACTIVE</option>
+                <option value="BLOCKED">BLOCKED</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+            <span class="spinner-sm" *ngIf="submitting()"></span>
+            <span>{{ isEditMode() ? 'Save Changes' : 'Create User' }}</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

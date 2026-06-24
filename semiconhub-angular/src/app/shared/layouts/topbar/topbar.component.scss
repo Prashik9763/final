@@ -1,0 +1,223 @@
+@import '../../../../styles/variables';
+
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.topbar-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 58px;
+  gap: clamp(1rem, 3vw, 3rem);
+}
+
+.topbar-section {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.topbar-section-left {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+}
+
+.topbar-section-center {
+  justify-self: center;
+}
+
+.topbar-section-right {
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+.section-eyebrow {
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.greeting-section {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  font-size: clamp(0.98rem, 1.4vw, 1.15rem);
+  line-height: 1.25;
+
+  .greeting-text {
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  .user-name {
+    color: var(--text-primary);
+    font-weight: 800;
+  }
+}
+
+.context-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 42px;
+  padding: 0.65rem 1rem;
+  border: 1px solid #dbe4f0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff, #f8fbff);
+  color: #1e293b;
+  font-size: 0.9rem;
+  font-weight: 700;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
+  max-width: 18rem;
+
+  .material-icons {
+    font-size: 18px;
+    color: $primary;
+  }
+}
+
+.user-profile-section {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+
+  .notification-button {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    border: 1px solid #dbe4f0;
+    border-radius: 50%;
+    display: inline-grid;
+    place-items: center;
+    color: #0f172a;
+    background: #ffffff;
+    text-decoration: none;
+    box-shadow: var(--shadow-sm);
+    flex: 0 0 auto;
+
+    .material-icons {
+      font-size: 21px;
+      line-height: 1;
+    }
+  }
+
+  .notification-count {
+    position: absolute;
+    top: -4px;
+    right: -5px;
+    min-width: 1.15rem;
+    height: 1.15rem;
+    padding: 0 0.3rem;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .user-info {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+
+    .role-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: $primary;
+      background: rgba(37, 99, 235, 0.08);
+      padding: 0.3rem 0.75rem;
+      border-radius: 20px;
+      display: inline-block;
+      align-self: flex-end;
+      max-width: min(28rem, 42vw);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .company-name {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      max-width: min(22rem, 36vw);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, $primary, $primary-dark);
+    color: white;
+    font-weight: 700;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-sm);
+  }
+}
+
+@media (max-width: 960px) {
+  .topbar-container {
+    gap: 1rem;
+  }
+
+  .topbar-section-center {
+    order: 3;
+    justify-content: flex-start;
+  }
+
+  .user-profile-section .user-info .role-badge {
+    max-width: 18rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar-container {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .topbar-section-right {
+    width: 100%;
+    justify-content: space-between;
+    margin-left: 0;
+  }
+
+  .user-profile-section .user-info {
+    text-align: left;
+  }
+
+  .user-profile-section .user-info .role-badge {
+    align-self: flex-start;
+    max-width: calc(100vw - 7rem);
+  }
+
+  .user-profile-section .user-info .company-name {
+    max-width: calc(100vw - 7rem);
+  }
+
+  .context-chip {
+    width: 100%;
+    justify-content: center;
+  }
+}

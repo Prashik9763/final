@@ -1,0 +1,18 @@
+<section class="buyer-page">
+  <div class="page-header"><div><h1>Prototype Tracking</h1><p>Follow downstream project timelines that stem from approved buyer engagements.</p></div></div>
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+  <div class="panel">
+    <table>
+      <thead><tr><th>Project</th><th>Proposal</th><th>Status</th><th>Start</th><th>End</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let project of projects()">
+          <td>{{ project.projectName }}</td>
+          <td>{{ project.proposalTitle }}</td>
+          <td>{{ project.projectStatus }}</td>
+          <td>{{ project.startDate }}</td>
+          <td>{{ project.endDate }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

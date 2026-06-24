@@ -1,0 +1,25 @@
+<section class="buyer-page">
+  <div class="page-header">
+    <div>
+      <h1>RFQ Details</h1>
+      <p>Inspect RFQ status tracking and supplier quotation activity.</p>
+    </div>
+    <a class="inline-link" routerLink="/buyer/rfqs">Back to RFQs</a>
+  </div>
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+  <div class="detail-grid" *ngIf="rfq() as item">
+    <div class="panel">
+      <h2>{{ item.requirementTitle }}</h2>
+      <p><strong>Supplier:</strong> {{ item.supplierCompanyName }}</p>
+      <p><strong>Type:</strong> {{ item.rfqType }}</p>
+      <p><strong>Priority:</strong> {{ item.priority }}</p>
+      <p><strong>Current Status:</strong> <span class="badge">{{ status() || item.status }}</span></p>
+    </div>
+    <div class="panel">
+      <h2>Status Tracking</h2>
+      <ul><li *ngFor="let event of history()">{{ event.oldStatus }} -> {{ event.newStatus }}</li></ul>
+      <h2>Quotation Responses</h2>
+      <ul><li *ngFor="let response of responses()">{{ response.quotedByName }} - {{ response.status }}</li></ul>
+    </div>
+  </div>
+</section>

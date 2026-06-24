@@ -1,0 +1,165 @@
+<section class="buyer-page">
+  <div class="page-header">
+    <div>
+      <h1>RFQ History</h1>
+      <p>Review RFQs in a clean, structured table.</p>
+    </div>
+  </div>
+
+  <div class="summary-grid">
+    <article class="summary-card"><span>Total RFQs</span><strong>{{ totalCount() }}</strong></article>
+    <article class="summary-card"><span>Approved</span><strong>{{ approvedCount() }}</strong></article>
+    <article class="summary-card"><span>Pending</span><strong>{{ pendingCount() }}</strong></article>
+    <article class="summary-card"><span>Drafts</span><strong>{{ draftCount() }}</strong></article>
+  </div>
+
+  <div class="rfq-modal-backdrop" *ngIf="mode() === 'create'" (click)="closeCreateForm()">
+    <div class="rfq-modal" (click)="$event.stopPropagation()">
+      <div class="panel-header modal-header">
+        <div>
+          <h2>{{ editRfqId() ? 'Update RFQ Details' : 'Create RFQ' }}</h2>
+          <p>Use clear requirements and supplier targeting so the RFQ can move through approval quickly.</p>
+        </div>
+        <button type="button" class="icon-action modal-close" (click)="closeCreateForm()" aria-label="Close RFQ form" title="Close">
+          <span class="material-icons" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="save()" class="form-grid">
+        <label class="requirement-field">
+          Requirement
+          <input
+            formControlName="requirementText"
+            placeholder="Type requirement title"
+            (focus)="openRequirementDropdown()"
+            (input)="openRequirementDropdown()"
+            (blur)="closeRequirementDropdown()"
+          />
+          <div class="requirement-dropdown" *ngIf="requirementDropdownOpen() && requirementSuggestions().length">
+            <button
+              type="button"
+              class="requirement-option"
+              *ngFor="let requirement of requirementSuggestions()"
+              (mousedown)="selectRequirement(requirement)"
+            >
+              <strong>{{ requirement.title }}</strong>
+              <span>{{ requirement.requirementId }}</span>
+            </button>
+          </div>
+        </label>
+        <label>
+          Manufacturer
+          <select formControlName="manufacturerCompanyId">
+            <option value="">Select manufacturer</option>
+            <option *ngFor="let manufacturer of manufacturers()" [value]="manufacturer.companyId">{{ manufacturer.companyName }}</option>
+          </select>
+        </label>
+        <label>
+          Chip Name
+          <select *ngIf="form.controls.manufacturerCompanyId.value; else manualChipName" formControlName="chipName">
+            <option value="">{{ loadingManufacturerChips() ? 'Loading chips...' : 'Select chip' }}</option>
+            <option *ngFor="let chip of manufacturerChips()" [value]="chip.chipName">{{ chip.chipName }}</option>
+          </select>
+          <ng-template #manualChipName>
+            <input formControlName="chipName" placeholder="Chip name" />
+          </ng-template>
+        </label>
+        <label>
+          Quantity
+          <input formControlName="quantity" type="number" placeholder="Quantity" />
+        </label>
+        <label>
+          Lead Time
+          <input formControlName="leadTime" placeholder="Example: 4 weeks" />
+        </label>
+        <label>
+          Currency
+          <select formControlName="currency">
+            <option *ngFor="let currency of currencies" [value]="currency.value">{{ currency.label }}</option>
+          </select>
+        </label>
+        <label>
+          Budget
+          <input formControlName="budget" type="number" placeholder="Budget" />
+        </label>
+        <label class="wide">
+          Attachment Upload
+          <input formControlName="attachmentName" type="file" />
+        </label>
+        <label>
+          Technical Requirements
+          <textarea formControlName="technicalRequirements" placeholder="Technical requirements"></textarea>
+        </label>
+        <label>
+          Additional Notes
+          <textarea formControlName="additionalNotes" placeholder="Additional notes"></textarea>
+        </label>
+        <p class="wide-note" *ngIf="selectedSupplierName()">RFQ will be sent to {{ selectedSupplierName() }}.</p>
+        <p class="modal-message error-message" *ngIf="error()">{{ error() }}</p>
+        <p class="modal-message success-message" *ngIf="success()">{{ success() }}</p>
+        <div class="form-actions wide">
+          <button type="button" class="secondary cancel-action" [disabled]="saving()" (click)="closeCreateForm()">Cancel</button>
+          <button type="button" class="secondary" [disabled]="saving()" (click)="saveDraft()">Save Draft</button>
+          <button type="submit" [disabled]="saving()">{{ saving() ? 'Sending...' : 'Submit RFQ' }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+  <p class="success" *ngIf="success()">{{ success() }}</p>
+
+  <div class="panel" *ngIf="mode() === 'history'">
+    <div class="panel-header history-header">
+      <h2>RFQ History</h2>
+      <div class="history-toolbar">
+        <label class="history-search">
+          <span class="material-icons" aria-hidden="true">search</span>
+          <input [value]="search()" (input)="search.set($any($event.target).value)" (keyup.enter)="loadRfqs()" placeholder="Search RFQs" />
+        </label>
+        <button type="button" class="icon-action create-action" (click)="openCreateForm()" aria-label="Create RFQ" title="Create RFQ">
+          <span class="material-icons" aria-hidden="true">add</span>
+        </button>
+      </div>
+    </div>
+    <div class="table-wrap" *ngIf="!loading(); else loadingTpl">
+      <table>
+        <thead>
+          <tr>
+            <th>RFQ No.</th>
+            <th>Chip</th>
+            <th>Status</th>
+            <th>Response</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let rfq of filteredRfqs(); let i = index">
+            <td><span class="reference-code">{{ rfqReference(i) }}</span></td>
+            <td>
+              <strong>{{ rfq.chipName || rfq.rfqType || rfq.requirementTitle }}</strong>
+              <small>{{ rfq.supplierCompanyName }}</small>
+            </td>
+            <td><span class="status-badge" [ngClass]="statusClass(rfq.status)">{{ rfq.status }}</span></td>
+            <td>{{ responseLabel(rfq.status) }}</td>
+            <td class="actions">
+              <a class="icon-action view" [routerLink]="['/buyer/rfqs', rfq.rfqId]" aria-label="View RFQ" title="View RFQ">
+                <span class="material-icons" aria-hidden="true">visibility</span>
+              </a>
+              <a class="icon-action edit" *ngIf="statusClass(rfq.status) === 'draft'" [routerLink]="['/buyer/rfqs', rfq.rfqId, 'edit']" aria-label="Edit RFQ" title="Edit RFQ">
+                <span class="material-icons" aria-hidden="true">edit</span>
+              </a>
+              <button type="button" class="icon-action submit" *ngIf="statusClass(rfq.status) === 'draft'" (click)="submit(rfq.rfqId)" aria-label="Submit RFQ" title="Submit RFQ">
+                <span class="material-icons" aria-hidden="true">send</span>
+              </button>
+              <button type="button" class="icon-action delete" *ngIf="statusClass(rfq.status) === 'approved'" (click)="chatSupplier(rfq)" aria-label="Chat supplier" title="Chat supplier">
+                <span class="material-icons" aria-hidden="true">chat</span>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <ng-template #loadingTpl><p class="loading">Loading RFQs...</p></ng-template>
+</section>

@@ -1,0 +1,144 @@
+<section class="buyer-page">
+  <div class="page-header">
+    <div>
+      <h1>Requirement History</h1>
+      <p>
+        Review submitted requirements in a structured history table.
+      </p>
+    </div>
+  </div>
+
+  <div class="summary-grid">
+    <article class="summary-card"><span>Total Requirements</span><strong>{{ totalRequirements() }}</strong></article>
+    <article class="summary-card"><span>Approved</span><strong>{{ approvedCount() }}</strong></article>
+    <article class="summary-card"><span>Pending</span><strong>{{ pendingCount() }}</strong></article>
+    <article class="summary-card"><span>Drafts</span><strong>{{ draftCount() }}</strong></article>
+  </div>
+
+  <div class="panel form-panel" *ngIf="mode() === 'create'">
+    <div class="panel-header">
+      <div>
+        <h2>{{ editRequirementId() ? 'Update Requirement Details' : 'Requirement Submission' }}</h2>
+        <p>Capture buyer demand with clear scope, budget, and technical details.</p>
+      </div>
+    </div>
+    <form [formGroup]="form" (ngSubmit)="save()" class="form-grid">
+      <label>
+        Requirement Title
+        <input formControlName="title" placeholder="Requirement title" />
+        <span class="field-error" *ngIf="controlInvalid('title')">{{ validationMessage('title', 'Requirement title') }}</span>
+      </label>
+      <label>
+        Requirement Type
+        <input formControlName="requirementType" placeholder="Requirement type" readonly />
+        <span class="field-error" *ngIf="controlInvalid('requirementType')">{{ validationMessage('requirementType', 'Requirement type') }}</span>
+      </label>
+      <label>
+        Chip Category
+        <select formControlName="chipCategory">
+          <option value="">Select category</option>
+          <option *ngFor="let category of chipCategories" [value]="category">{{ category }}</option>
+        </select>
+        <span class="field-error" *ngIf="controlInvalid('chipCategory')">{{ validationMessage('chipCategory', 'Chip category') }}</span>
+      </label>
+      <label>
+        Quantity Required
+        <input formControlName="quantity" type="number" placeholder="Quantity" />
+        <span class="field-error" *ngIf="controlInvalid('quantity')">{{ validationMessage('quantity', 'Quantity') }}</span>
+      </label>
+      <label>
+        Currency
+        <select formControlName="currency">
+          <option *ngFor="let currency of currencies" [value]="currency.value">{{ currency.label }}</option>
+        </select>
+        <span class="field-error" *ngIf="controlInvalid('currency')">{{ validationMessage('currency', 'Currency') }}</span>
+      </label>
+      <label>
+        Budget
+        <input formControlName="budget" type="number" placeholder="Budget" />
+        <span class="field-error" *ngIf="controlInvalid('budget')">{{ validationMessage('budget', 'Budget') }}</span>
+      </label>
+      <label>
+        Expected Timeline
+        <input formControlName="expectedTimeline" type="date" />
+        <span class="field-error" *ngIf="controlInvalid('expectedTimeline')">{{ validationMessage('expectedTimeline', 'Expected timeline') }}</span>
+      </label>
+      <label class="wide">
+        Technical Specifications
+        <textarea formControlName="technicalSpecifications" placeholder="Technical specifications"></textarea>
+        <span class="field-error" *ngIf="controlInvalid('technicalSpecifications')">{{ validationMessage('technicalSpecifications', 'Technical specifications') }}</span>
+      </label>
+      <label class="wide">
+        Additional Notes
+        <textarea formControlName="additionalNotes" placeholder="Additional notes (optional)"></textarea>
+      </label>
+      <div class="form-actions">
+        <button type="button" class="secondary cancel-action" [disabled]="saving()" (click)="closeCreateForm()">Cancel</button>
+        <button *ngIf="!editRequirementId()" type="button" class="secondary" [disabled]="saving()" (click)="saveDraft()">Save Draft</button>
+        <button type="submit" [disabled]="saving()">{{ saving() ? 'Saving...' : editRequirementId() ? 'Update Requirement' : 'Submit Requirement' }}</button>
+      </div>
+    </form>
+  </div>
+
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+  <p class="success" *ngIf="success()">{{ success() }}</p>
+
+  <div class="panel" *ngIf="mode() === 'history'">
+    <div class="panel-header history-header">
+      <h2>Requirement History</h2>
+      <div class="history-toolbar">
+        <label class="history-search">
+          <span class="material-icons" aria-hidden="true">search</span>
+          <input [value]="search()" (input)="search.set($any($event.target).value)" (keyup.enter)="loadRequirements()" placeholder="Search requirements" />
+        </label>
+        <button type="button" class="icon-action create-action" (click)="openCreateForm()" aria-label="Create requirement" title="Create requirement">
+          <span class="material-icons" aria-hidden="true">add</span>
+        </button>
+      </div>
+    </div>
+    <div class="table-wrap" *ngIf="!loading(); else loadingTpl">
+      <table>
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>Requirement</th>
+            <th>Category</th>
+            <th>Quantity</th>
+            <th>Status</th>
+            <th>Timeline</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let requirement of requirements()">
+            <td><span class="reference-code">{{ requirementReference(requirement.requirementId) }}</span></td>
+            <td>
+              <strong>{{ requirement.title }}</strong>
+              <small>{{ requirement.requirementType }}</small>
+            </td>
+            <td>{{ requirement.chipCategory }}</td>
+            <td>{{ requirement.quantity }}</td>
+            <td><span class="status-badge" [ngClass]="statusClass(requirement.status)">{{ requirement.status }}</span></td>
+            <td>{{ requirement.expectedTimeline }}</td>
+            <td class="actions">
+              <a class="icon-action view" [routerLink]="['/buyer/requirements', requirement.requirementId]" aria-label="View requirement" title="View requirement">
+                <span class="material-icons" aria-hidden="true">visibility</span>
+              </a>
+              <a class="icon-action edit" [routerLink]="['/buyer/requirements', requirement.requirementId, 'edit']" aria-label="Edit requirement" title="Edit requirement">
+                <span class="material-icons" aria-hidden="true">edit</span>
+              </a>
+              <button type="button" class="icon-action submit" *ngIf="statusClass(requirement.status) === 'draft'" [disabled]="isSubmittingRequirement(requirement.requirementId)" (click)="submitRequirement(requirement.requirementId)" [attr.aria-label]="isSubmittingRequirement(requirement.requirementId) ? 'Submitting requirement' : 'Submit requirement'" [attr.title]="isSubmittingRequirement(requirement.requirementId) ? 'Submitting requirement' : 'Submit requirement'">
+                <span class="material-icons" aria-hidden="true">send</span>
+              </button>
+              <button type="button" class="icon-action delete" (click)="deleteRequirement(requirement.requirementId)" aria-label="Delete requirement" title="Delete requirement">
+                <span class="material-icons" aria-hidden="true">delete</span>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <ng-template #loadingTpl><p class="loading">Loading requirements...</p></ng-template>
+</section>

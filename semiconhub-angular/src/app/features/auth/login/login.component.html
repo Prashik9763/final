@@ -1,0 +1,127 @@
+<div class="auth-page">
+  <a routerLink="/" class="auth-home-link auth-page-home">
+    <span class="material-icons">home</span>
+    <span>Home</span>
+  </a>
+
+  <div class="auth-left">
+    <div class="auth-overlay"></div>
+    <div class="auth-left-content">
+      <div class="auth-badge">
+        Enterprise Semiconductor Ecosystem
+      </div>
+      <h1>
+        Connect.<br>
+        Collaborate.<br>
+        Manufacture.
+      </h1>
+      <p>
+        Access your semiconductor workspace for sourcing, RFQs, collaboration, manufacturing and supply chain operations.
+      </p>
+      <div class="auth-stats">
+        <div class="auth-stat-card">
+          <h2>{{ formatMetric(platformMetrics()?.rfqsProcessed) }}</h2>
+          <span>RFQs Processed</span>
+        </div>
+        <div class="auth-stat-card">
+          <h2>{{ formatMetric(platformMetrics()?.manufacturers) }}</h2>
+          <span>Manufacturers</span>
+        </div>
+        <div class="auth-stat-card">
+          <h2>{{ formatMetric(platformMetrics()?.designPartners) }}</h2>
+          <span>Design Partners</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="form-box">
+      <div class="auth-brand-row">
+        <div class="auth-logo">
+          SEMICONHUB
+        </div>
+      </div>
+      <h2>Welcome Back</h2>
+      <p class="form-subtitle">
+        Access your semiconductor collaboration workspace
+      </p>
+
+      @if (errorMessage()) {
+        <div class="error-alert">
+          {{ errorMessage() }}
+        </div>
+      }
+
+      <div class="input-group">
+        <label for="email">Business Email</label>
+        <input
+          type="email"
+          id="email"
+          formControlName="email"
+          class="auth-input"
+          placeholder="company@business.com"
+          [class.invalid]="loginForm.get('email')?.touched && loginForm.get('email')?.invalid"
+        >
+        @if (loginForm.get('email')?.touched && loginForm.get('email')?.errors?.['required']) {
+          <span class="validation-error">Email is required</span>
+        }
+        @if (loginForm.get('email')?.touched && loginForm.get('email')?.errors?.['email']) {
+          <span class="validation-error">Please enter a valid email</span>
+        }
+      </div>
+
+      <div class="input-group">
+        <label for="password">Password</label>
+        <div class="password-wrapper">
+          <input
+            [type]="showPassword() ? 'text' : 'password'"
+            id="password"
+            formControlName="password"
+            class="auth-input"
+            placeholder="Enter password"
+            [class.invalid]="loginForm.get('password')?.touched && loginForm.get('password')?.invalid"
+          >
+          <button
+            type="button"
+            class="toggle-password"
+            (click)="togglePasswordVisibility()"
+          >
+            {{ showPassword() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+        @if (loginForm.get('password')?.touched && loginForm.get('password')?.errors?.['required']) {
+          <span class="validation-error">Password is required</span>
+        }
+        @if (loginForm.get('password')?.touched && loginForm.get('password')?.errors?.['minlength']) {
+          <span class="validation-error">Password must be at least 6 characters</span>
+        }
+      </div>
+
+      <div class="login-options">
+        <label class="remember-box">
+          <input type="checkbox" formControlName="rememberMe">
+          <span>Remember Me</span>
+        </label>
+        <a routerLink="/auth/forgot-password">Forgot Password?</a>
+      </div>
+
+      <button
+        type="submit"
+        class="auth-btn"
+        [disabled]="isLoading()"
+      >
+        {{ isLoading() ? 'Accessing Platform...' : 'Access Platform' }}
+      </button>
+
+      <div class="auth-divider">
+        <span>OR</span>
+      </div>
+
+      <div class="auth-footer">
+        Don't have an account?
+        <a routerLink="/auth/register">Register Organization</a>
+      </div>
+    </form>
+  </div>
+</div>

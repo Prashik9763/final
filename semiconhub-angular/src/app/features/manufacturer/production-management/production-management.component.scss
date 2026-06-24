@@ -1,0 +1,101 @@
+@import '../manufacturer-page.shared.scss';
+
+table {
+  width: 100%;
+}
+
+.legacy-status,
+.request-status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.running-status {
+  background: rgba(37, 99, 235, 0.12);
+  color: #2563eb;
+}
+
+.completed-status,
+.accepted-status {
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+}
+
+.pending-status {
+  background: rgba(245, 158, 11, 0.12);
+  color: #b45309;
+}
+
+.halted-status,
+.rejected-status {
+  background: rgba(220, 38, 38, 0.12);
+  color: #b91c1c;
+}
+
+.request-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.icon-button {
+  min-width: 6.5rem;
+}
+
+.approve-button {
+  background: linear-gradient(135deg, #16a34a, #15803d);
+}
+
+.reject-button {
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+}
+
+.batch-button {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+}
+
+.status-popup-overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(15, 23, 42, 0.38);
+  z-index: 30;
+}
+
+.status-popup {
+  width: min(26rem, calc(100vw - 2rem));
+  background: #fff;
+  border-radius: 1.5rem;
+  padding: 1.5rem;
+  box-shadow: 0 24px 50px rgba(15, 23, 42, 0.24);
+}
+
+.status-popup h2 {
+  margin: 0 0 1rem;
+}
+
+.status-popup select {
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.popup-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+@media (max-width: 768px) {
+  .request-actions,
+  .popup-actions {
+    flex-direction: column;
+  }
+
+  .icon-button {
+    width: 100%;
+  }
+}

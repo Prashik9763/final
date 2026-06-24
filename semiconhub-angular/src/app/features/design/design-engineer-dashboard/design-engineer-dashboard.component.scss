@@ -1,0 +1,82 @@
+@import '../design-page.shared';
+
+.table-card {
+  overflow: hidden;
+}
+
+.table-card .section-header {
+  margin-bottom: 1.25rem;
+}
+
+.table-card .section-header h2 {
+  font-size: 1.6rem;
+}
+
+.table-card .actions {
+  margin-left: auto;
+}
+
+.table-card .search-box {
+  width: min(100%, 270px);
+}
+
+.table-card table {
+  table-layout: fixed;
+}
+
+.table-card th {
+  padding: 1rem 0.875rem;
+}
+
+.table-card td {
+  padding: 1rem 0.875rem;
+  word-wrap: break-word;
+}
+
+.table-card tr:hover td {
+  background: #f8fafc;
+}
+
+.table-card th:nth-child(1),
+.table-card td:nth-child(1) {
+  width: 12%;
+}
+
+.table-card th:nth-child(2),
+.table-card td:nth-child(2) {
+  width: 24%;
+}
+
+.table-card th:nth-child(3),
+.table-card td:nth-child(3) {
+  width: 18%;
+}
+
+.table-card th:nth-child(4),
+.table-card td:nth-child(4) {
+  width: 16%;
+}
+
+.table-card th:nth-child(5),
+.table-card td:nth-child(5),
+.table-card th:nth-child(6),
+.table-card td:nth-child(6) {
+  width: 15%;
+}
+
+@media (max-width: 768px) {
+  .table-card .section-header {
+    align-items: flex-start;
+  }
+
+  .table-card .actions,
+  .table-card .search-box {
+    width: 100%;
+  }
+
+  .table-card th,
+  .table-card td {
+    padding: 0.75rem 0.625rem;
+    font-size: 0.75rem;
+  }
+}

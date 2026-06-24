@@ -1,0 +1,16 @@
+<section class="buyer-page">
+  <div class="page-header"><div><h1>Company Profile</h1><p>Manage the buyer organization information used by suppliers and contracts.</p></div></div>
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+  <p class="success" *ngIf="success()">{{ success() }}</p>
+  <div class="panel">
+    <form class="form-grid" [formGroup]="form" (ngSubmit)="save()">
+      <input formControlName="companyName" placeholder="Company name" />
+      <input formControlName="industry" placeholder="Industry" />
+      <input formControlName="email" placeholder="Company email" />
+      <input formControlName="contactNumber" placeholder="Contact number" />
+      <input formControlName="country" placeholder="Country" />
+      <textarea formControlName="address" placeholder="Address"></textarea>
+      <button type="submit">Save Company Profile</button>
+    </form>
+  </div>
+</section>

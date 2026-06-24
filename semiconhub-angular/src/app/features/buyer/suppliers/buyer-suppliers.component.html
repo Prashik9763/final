@@ -1,0 +1,31 @@
+<section class="buyer-page">
+  <div class="page-header">
+    <div>
+      <h1>Suppliers</h1>
+      <p>Browse manufacturer and distributor profiles available to the buyer workspace.</p>
+    </div>
+  </div>
+  <div class="toolbar">
+    <input [ngModel]="keyword()" (ngModelChange)="keyword.set($event)" placeholder="Search suppliers" />
+    <select [ngModel]="filter()" (ngModelChange)="filter.set($event); load()">
+      <option value="MANUFACTURER">Manufacturers</option>
+      <option value="DISTRIBUTOR">Distributors</option>
+    </select>
+    <button type="button" (click)="search()">Search</button>
+  </div>
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+  <div class="panel">
+    <table>
+      <thead><tr><th>Name</th><th>Industry</th><th>Country</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <tr *ngFor="let company of companies()">
+          <td>{{ company.companyName }}</td>
+          <td>{{ company.industry }}</td>
+          <td>{{ company.country }}</td>
+          <td>{{ company.status }}</td>
+          <td><a class="inline-link" [routerLink]="['/buyer/suppliers', company.companyId]">View Profile</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

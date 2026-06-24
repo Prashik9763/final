@@ -1,0 +1,125 @@
+<section class="cart-page">
+  <div class="cart-hero">
+    <div>
+      <p class="eyebrow">Selected chips</p>
+      <h1>Cart</h1>
+      <p class="subtitle">Keep multiple items in one place, adjust quantities, and checkout the selected items together.</p>
+    </div>
+
+    <div class="hero-actions">
+      <div class="count-pill">
+        <span>{{ items().length }}</span>
+        <small>Items</small>
+      </div>
+      <div class="count-pill emphasis">
+        <span>{{ grandTotal() | currency:'USD':'symbol':'1.2-2' }}</span>
+        <small>Grand total</small>
+      </div>
+      <button type="button" class="browse-btn" (click)="openMarketplace()">
+        <span class="material-icons" aria-hidden="true">storefront</span>
+        Browse more
+      </button>
+      <button type="button" class="ghost-btn" (click)="clearCart()" [disabled]="!items().length">
+        <span class="material-icons" aria-hidden="true">delete_sweep</span>
+        Clear cart
+      </button>
+    </div>
+  </div>
+
+  <div class="cart-layout">
+    <section class="cart-items-panel">
+      @if (items().length) {
+        <div class="cart-grid">
+          @for (entry of items(); track trackItem($index, entry)) {
+            <article class="cart-card" [class.selected]="entry.selected">
+              <label class="cart-select">
+                <input type="checkbox" [checked]="entry.selected" (change)="toggleSelected(entry, $any($event.target).checked)" />
+                <span>Select</span>
+              </label>
+
+              <div class="cart-image-wrap">
+                <img [src]="productImageUrl(entry.chip)" [alt]="entry.chip.chipName" />
+                <button type="button" class="remove-floating-btn" (click)="remove(entry)" aria-label="Remove from cart">
+                  <span class="material-icons" aria-hidden="true">delete</span>
+                </button>
+              </div>
+
+              <div class="cart-body">
+                <div class="cart-top">
+                  <div>
+                    <h2>{{ entry.chip.chipName }}</h2>
+                    <p>{{ entry.chip.manufacturerCompanyName }}</p>
+                  </div>
+                  <span class="cart-price">{{ entry.chip.price | currency:'USD':'symbol':'1.2-2' }}</span>
+                </div>
+
+                <div class="cart-meta">
+                  <span>Stock {{ entry.chip.stockQuantity || 0 }}</span>
+                  <span>{{ minimumOrderQuantity(entry.chip) }} MOQ</span>
+                  <span>{{ entry.chip.leadTime || 'TBD' }}</span>
+                </div>
+
+                <label class="quantity-field">
+                  <span>Quantity</span>
+                  <input type="number" [min]="minimumOrderQuantity(entry.chip)" [value]="entry.quantity" (input)="setQuantity(entry, +$any($event.target).value || minimumOrderQuantity(entry.chip))" />
+                </label>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="empty-cart">
+          <span class="material-icons" aria-hidden="true">shopping_cart</span>
+          <h2>No items in cart yet</h2>
+          <p>Add chips from the marketplace to build a multi-item checkout list.</p>
+          <button type="button" class="browse-btn" (click)="openMarketplace()">Go to marketplace</button>
+        </div>
+      }
+    </section>
+
+    <aside class="cart-summary-panel">
+      <div class="summary-card">
+        <div class="summary-head">
+          <h2>Checkout</h2>
+          <p>{{ selectedItems().length }} selected item{{ selectedItems().length === 1 ? '' : 's' }}</p>
+        </div>
+
+        <div class="summary-row">
+          <span>Selected units</span>
+          <strong>{{ cartService.selectedUnits() }}</strong>
+        </div>
+        <div class="summary-row total">
+          <span>Grand total</span>
+          <strong>{{ grandTotal() | currency:'USD':'symbol':'1.2-2' }}</strong>
+        </div>
+
+        <label>
+          <span>Payment method</span>
+          <select [ngModel]="paymentMethod()" (ngModelChange)="paymentMethod.set($event)">
+            <option value="CARD">Card</option>
+            <option value="UPI">UPI</option>
+            <option value="NET_BANKING">Net Banking</option>
+            <option value="BANK_TRANSFER">Bank Transfer</option>
+          </select>
+        </label>
+
+        <label class="address-field">
+          <span>Delivery address</span>
+          <textarea
+            rows="4"
+            [ngModel]="checkoutAddress()"
+            (ngModelChange)="checkoutAddress.set($event)"
+            placeholder="Enter the full delivery address"
+          ></textarea>
+        </label>
+
+        <p class="status error" *ngIf="errorMessage()">{{ errorMessage() }}</p>
+        <p class="status success" *ngIf="successMessage()">{{ successMessage() }}</p>
+
+        <button type="button" class="checkout-btn" (click)="checkout()" [disabled]="placingOrder() || !items().length">
+          {{ placingOrder() ? 'Placing order...' : 'Pay & Place Order' }}
+        </button>
+      </div>
+    </aside>
+  </div>
+</section>

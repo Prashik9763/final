@@ -1,0 +1,64 @@
+<div class="admin-page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Audit Logs</h1>
+      <p class="page-subtitle">Review recorded administrative and security actions with live backend log data.</p>
+    </div>
+  </div>
+
+  <div class="admin-notification error" *ngIf="errorMessage()">
+    <span class="material-icons">error_outline</span>
+    <p>{{ errorMessage() }}</p>
+  </div>
+
+  <div class="admin-toolbar">
+    <div class="admin-search">
+      <div class="admin-search-field">
+        <span class="material-icons">search</span>
+        <input type="text" placeholder="Search by user, action, entity, or details" [value]="searchQuery()" (input)="onSearch($event)">
+      </div>
+    </div>
+    <button class="admin-btn admin-btn-outline" type="button" (click)="loadAuditLogs()" [disabled]="isLoading()">
+      <span class="material-icons">refresh</span>
+      <span>Refresh</span>
+    </button>
+  </div>
+
+  <div class="admin-surface">
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Action</th>
+            <th>Entity</th>
+            <th>Details</th>
+            <th>Created</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let log of filteredLogs()">
+            <td>
+              <div class="log-primary">
+                <strong>{{ log.userName }}</strong>
+                <span>{{ log.userId }}</span>
+              </div>
+            </td>
+            <td><span class="log-chip">{{ log.actionType }}</span></td>
+            <td>
+              <div class="log-primary">
+                <strong>{{ log.entityType }}</strong>
+                <span>{{ log.entityId }}</span>
+              </div>
+            </td>
+            <td class="log-details">{{ log.actionDetails || 'No details provided' }}</td>
+            <td>{{ formatDate(log.createdAt) }}</td>
+          </tr>
+          <tr *ngIf="!isLoading() && filteredLogs().length === 0">
+            <td colspan="5" class="admin-empty">No audit entries matched the current search.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

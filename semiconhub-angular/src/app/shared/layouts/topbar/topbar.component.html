@@ -1,0 +1,39 @@
+<div class="topbar-container">
+  <div class="topbar-section topbar-section-left">
+    <!-- <span class="section-eyebrow">{{ getWorkspaceLabel() }}</span> -->
+    <div class="greeting-section">
+      <span class="greeting-text">{{ getGreeting() }},</span> 
+      <span class="user-name">{{ currentUser()?.fullName || 'User' }}</span>
+    </div>
+  </div>
+
+  <!-- <div class="topbar-section topbar-section-center">
+    <div class="context-chip">
+      <span class="material-icons">space_dashboard</span>
+      <span>{{ getCurrentSection() }}</span>
+    </div>
+  </div> -->
+
+  <div class="topbar-section topbar-section-right user-profile-section">
+    <a
+      *ngIf="notificationCenter.notificationRoute() as route"
+      class="notification-button"
+      [routerLink]="route"
+      (click)="refreshNotifications()"
+      aria-label="Open notifications"
+      title="Notifications"
+    >
+      <span class="material-icons">notifications</span>
+      <span class="notification-count" *ngIf="notificationCenter.unreadCount() > 0">{{ notificationCenter.unreadCount() }}</span>
+    </a>
+
+    <div class="user-info">
+      <div class="role-badge">{{ getWorkspaceLabel() }}</div>
+      <div class="company-name">{{ currentUser()?.companyName || 'SemiconHub' }}</div>
+    </div>
+
+    <div class="avatar">
+      {{ (currentUser()?.fullName || 'U').charAt(0).toUpperCase() }}
+    </div>
+  </div>
+</div>

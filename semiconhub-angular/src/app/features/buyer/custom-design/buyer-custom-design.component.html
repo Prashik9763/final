@@ -1,0 +1,184 @@
+<section class="buyer-page custom-design-page">
+  <div class="page-header">
+    <div>
+      <h1>Custom Design</h1>
+      <p>Create a requirement for a design house, attach the brief, and track the collaboration as it moves into proposal review.</p>
+    </div>
+  </div>
+
+  <div class="summary-grid">
+    <article class="summary-card"><span>Total Requests</span><strong>{{ totalRequests() }}</strong></article>
+    <article class="summary-card"><span>Active</span><strong>{{ activeRequests() }}</strong></article>
+    <article class="summary-card"><span>Pending</span><strong>{{ pendingRequests() }}</strong></article>
+    <article class="summary-card"><span>Approved</span><strong>{{ approvedRequests() }}</strong></article>
+  </div>
+
+  <div class="panel form-panel" *ngIf="mode() === 'create'">
+    <div class="panel-header">
+      <div>
+        <h2>New Requirement</h2>
+        <p>Fill the brief once. We will create the requirement, project, and collaboration record together.</p>
+      </div>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="createRequest()" class="form-grid">
+      <label>
+        Requirement Title
+        <input formControlName="requestTitle" placeholder="Requirement title" />
+        <span class="field-error" *ngIf="controlInvalid('requestTitle')">{{ validationMessage('requestTitle', 'Requirement title') }}</span>
+      </label>
+
+      <label>
+        Design Company
+        <select formControlName="designCompanyId">
+          <option value="">Select design company</option>
+          <option *ngFor="let company of designCompanies()" [value]="company.companyId">{{ company.companyName }}</option>
+        </select>
+        <span class="field-error" *ngIf="controlInvalid('designCompanyId')">{{ validationMessage('designCompanyId', 'Design company') }}</span>
+      </label>
+
+      <label>
+        Quantity
+        <input formControlName="quantity" type="number" min="1" />
+        <span class="field-error" *ngIf="controlInvalid('quantity')">{{ validationMessage('quantity', 'Quantity') }}</span>
+      </label>
+
+      <label>
+        Lead Time
+        <input formControlName="leadTime" placeholder="e.g. 8 weeks" />
+        <span class="field-error" *ngIf="controlInvalid('leadTime')">{{ validationMessage('leadTime', 'Lead time') }}</span>
+      </label>
+
+      <label>
+        Estimated Budget
+        <input formControlName="estimatedBudget" type="number" min="1" />
+        <span class="field-error" *ngIf="controlInvalid('estimatedBudget')">{{ validationMessage('estimatedBudget', 'Estimated budget') }}</span>
+      </label>
+
+      <label class="wide">
+        Technical Requirements
+        <textarea formControlName="technicalRequirements" placeholder="Technical requirements"></textarea>
+        <span class="field-error" *ngIf="controlInvalid('technicalRequirements')">{{ validationMessage('technicalRequirements', 'Technical requirements') }}</span>
+      </label>
+
+      <label class="wide">
+        Additional Notes
+        <textarea formControlName="additionalNotes" placeholder="Additional notes (optional)"></textarea>
+      </label>
+
+      <label class="wide">
+        Request Note
+        <textarea formControlName="requestNote" placeholder="Explain the business goal, delivery target, and any special constraints."></textarea>
+        <span class="field-error" *ngIf="controlInvalid('requestNote')">{{ validationMessage('requestNote', 'Request note') }}</span>
+      </label>
+
+      <label class="wide attachment-field">
+        Attach Document
+        <input type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" (change)="onAttachmentChange($event)" />
+        <small *ngIf="selectedAttachmentName()">{{ selectedAttachmentName() }}</small>
+      </label>
+
+      <div class="form-actions wide">
+        <button type="button" class="secondary cancel-action" [disabled]="saving()" (click)="closeCreateForm()">Cancel</button>
+        <button type="submit" [disabled]="saving()">{{ saving() ? 'Sending...' : 'Send Requirement' }}</button>
+      </div>
+    </form>
+  </div>
+
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+  <p class="success" *ngIf="success()">{{ success() }}</p>
+
+  <div class="panel" *ngIf="filteredRequirements().length">
+    <div class="panel-header history-header">
+      <div>
+        <h2>Created Requirements</h2>
+        <p>These are the requirements already created from your custom design requests.</p>
+      </div>
+      <label class="history-search">
+        <span class="material-icons" aria-hidden="true">search</span>
+        <input [value]="search()" (input)="search.set($any($event.target).value)" placeholder="Search requirements" />
+      </label>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>Requirement</th>
+            <th>Quantity</th>
+            <th>Lead Time</th>
+            <th>Status</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let requirement of filteredRequirements()">
+            <td><span class="reference-code">{{ requestReference(requirement.requirementId) }}</span></td>
+            <td>
+              <strong>{{ requirement.title }}</strong>
+              <small>{{ requirement.requirementType }}</small>
+            </td>
+            <td>{{ requirement.quantity }}</td>
+            <td>{{ requirement.expectedTimeline }}</td>
+            <td><span class="status-badge" [ngClass]="statusClass(requirement.status)">{{ requirement.status }}</span></td>
+            <td>{{ requirement.additionalNotes || requirement.technicalSpecifications || 'No notes added yet.' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" *ngIf="requests().length">
+    <div class="panel-header history-header">
+      <div>
+        <h2>Collaboration Requests</h2>
+        <p>Track the linked project, design company, NDA state, and proposal workflow.</p>
+      </div>
+      <div class="history-toolbar">
+        <label class="history-search">
+          <span class="material-icons" aria-hidden="true">search</span>
+          <input [value]="search()" (input)="search.set($any($event.target).value)" placeholder="Search requests" />
+        </label>
+        <button type="button" class="icon-action create-action" (click)="openCreateForm()" aria-label="Create requirement" title="Create requirement">
+          <span class="material-icons" aria-hidden="true">add</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Project</th>
+            <th>Design Company</th>
+            <th>Request</th>
+            <th>Status</th>
+            <th>Workflow</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of filteredRequests()">
+            <td>{{ item.projectName }}</td>
+            <td>{{ item.manufacturerCompanyName }}</td>
+            <td>
+              <strong>{{ item.requestTitle || 'Custom design brief' }}</strong>
+              <small>Qty {{ item.quantity || '-' }} | Lead time {{ item.leadTime || '-' }}</small>
+            </td>
+            <td><span class="status-badge" [ngClass]="statusClass(item.collaborationStatus)">{{ item.collaborationStatus }}</span></td>
+            <td>
+              <span class="workflow-pill">{{ workflowStage(item.collaborationStatus, item.ndaStatus) }}</span>
+              <a class="inline-link" [routerLink]="['/buyer/custom-design', item.projectId]">Open response</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel empty-panel" *ngIf="!loading() && !requests().length && !requirements().length">
+    <p class="loading">No custom design requests yet. Create the first requirement to start the workflow.</p>
+  </div>
+
+  <p class="loading" *ngIf="loading()">Loading custom design requests...</p>
+</section>

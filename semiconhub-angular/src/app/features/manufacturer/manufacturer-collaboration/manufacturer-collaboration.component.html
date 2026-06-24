@@ -1,0 +1,191 @@
+﻿<section class="manufacturer-page">
+  <div class="page-header">
+    <div>
+      <h1>Production Collaboration Center</h1>
+      <p>Review collaboration requests, open designer chat, and track production updates from live project records.</p>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="panel stat-card">
+      <h3>Incoming Requests</h3>
+      <strong>{{ stats().incoming }}</strong>
+      <p>Pending designer approvals</p>
+    </div>
+    <div class="panel stat-card">
+      <h3>Accepted Orders</h3>
+      <strong>{{ stats().accepted }}</strong>
+      <p>Manufacturing confirmed</p>
+    </div>
+    <div class="panel stat-card">
+      <h3>Production Running</h3>
+      <strong>{{ stats().running }}</strong>
+      <p>Chips under fabrication</p>
+    </div>
+    <div class="panel stat-card">
+      <h3>Delayed Projects</h3>
+      <strong>{{ stats().delayed }}</strong>
+      <p>Requires escalation</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Designer Collaboration Requests</h2>
+    <p class="loading" *ngIf="loading()">Loading collaboration requests...</p>
+    <table *ngIf="!loading() && requestRows().length">
+      <thead>
+        <tr>
+          <th>Partner</th>
+          <th>Project</th>
+          <th>NDA Status</th>
+          <th>Files</th>
+          <th>Production Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let request of requestRows()">
+          <td>{{ request.partner }}</td>
+          <td>{{ request.project }}</td>
+          <td><span class="status-pill completed">{{ request.ndaStatus }}</span></td>
+          <td>{{ request.files.length }} Files</td>
+          <td>
+            <span
+              class="status-pill"
+              [class.progress]="request.productionStatus === 'In Review'"
+              [class.completed]="request.productionStatus === 'Accepted'"
+              [class.rejected]="request.productionStatus === 'Rejected'">
+              {{ request.productionStatus }}
+            </span>
+          </td>
+          <td class="row-actions">
+            <button type="button" class="action-icon neutral" title="View" aria-label="View request" (click)="openRequestPopup(request)"><span class="material-icons" aria-hidden="true">visibility</span></button>
+            <button
+              type="button"
+              class="action-icon chat"
+              *ngIf="canChatRequest(request)"
+              title="Chat"
+              aria-label="Chat with designer"
+              (click)="openCommunicationForRequest(request)">
+              <span class="material-icons" aria-hidden="true">chat</span>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="empty-state" *ngIf="!loading() && !requestRows().length">No designer collaboration requests found for this manufacturer.</p>
+  </div>
+
+  <div class="updates-grid" *ngIf="updates().length">
+    <div class="panel update-card" *ngFor="let update of updates()">
+      <h3>{{ update.title }}</h3>
+      <p>{{ update.description }}</p>
+      <span>{{ update.timestamp }}</span>
+    </div>
+  </div>
+
+  <div class="panel communication-card">
+    <div>
+      <h2>Designer Communication Center</h2>
+      <p>Chat and collaborate directly with design engineers regarding chip production updates and manufacturing discussions.</p>
+    </div>
+    <button type="button" (click)="openCommunicationPopup()">Open Communication</button>
+  </div>
+
+  <p class="success" *ngIf="success()">{{ success() }}</p>
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+</section>
+
+<div class="overlay" *ngIf="requestPopupOpen()">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2>Designer Request Details</h2>
+      <button type="button" class="close-button" (click)="closeRequestPopup()"><span class="material-icons" aria-hidden="true">close</span></button>
+    </div>
+    <ng-container *ngIf="selectedRequest() as request">
+      <p>Shared Files from Design Team</p>
+      <div class="file-list">
+        <div class="file-item" *ngFor="let file of request.files">{{ file }}</div>
+      </div>
+      <div class="popup-actions">
+        <button type="button" (click)="approveProposal()"><span class="material-icons" aria-hidden="true">check</span></button>
+        <button type="button" class="warn" (click)="rejectProposal()"><span class="material-icons" aria-hidden="true">close</span></button>
+      </div>
+    </ng-container>
+  </div>
+</div>
+
+<div class="overlay wide" *ngIf="communicationPopupOpen()">
+  <div class="chat-modal">
+    <div class="modal-header">
+      <h2>Designer Communication Center</h2>
+      <button type="button" class="close-button" (click)="closeCommunicationPopup()"><span class="material-icons" aria-hidden="true">close</span></button>
+    </div>
+
+    <div class="communication-layout">
+      <aside class="contacts-panel">
+        <div class="panel-header">Live Conversations</div>
+        <p class="loading" *ngIf="loading()">Loading contacts...</p>
+        <button
+          type="button"
+          class="contact-row"
+          *ngFor="let participant of participantRows()"
+          [class.active-contact]="activeParticipantId() === participant.userId"
+          (click)="selectParticipant(participant.userId)">
+          <span class="avatar">{{ initials(participant.userName) }}</span>
+          <span>
+            <strong>{{ participant.userName }}</strong>
+            <small>{{ participant.subtitle }}</small>
+          </span>
+        </button>
+        <p class="empty-state" *ngIf="!loading() && !participantRows().length">No live conversations available yet.</p>
+      </aside>
+
+      <section class="chat-box">
+        <div class="chat-header">
+          <div class="chat-user" *ngIf="activeParticipant() as participant; else noParticipantHeader">
+            <span class="avatar">{{ initials(participant.userName) }}</span>
+            <div>
+              <h3>{{ participant.userName }}</h3>
+              <p>{{ participant.companyName || participant.relatedEntityName || 'Live collaboration thread' }}</p>
+            </div>
+          </div>
+          <ng-template #noParticipantHeader>
+            <div class="chat-user">
+              <div>
+                <h3>Select a conversation</h3>
+                <p>Choose a participant to load live messages.</p>
+              </div>
+            </div>
+          </ng-template>
+        </div>
+
+        <div class="messages">
+          <p class="loading" *ngIf="chatLoading()">Loading messages...</p>
+          <div
+            class="message"
+            *ngFor="let message of selectedChatMessages(); trackBy: trackByMessage"
+            [class.sent]="isSent(message)"
+            [class.received]="!isSent(message)">
+            <p>{{ message.messageText }}</p>
+            <span>{{ message.sentAt | date:'shortTime' }}</span>
+          </div>
+          <p class="empty-state" *ngIf="!chatLoading() && !selectedChatMessages().length">No messages in this live thread yet.</p>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="sendMessage()" class="message-form">
+          <input type="text" formControlName="messageText" placeholder="Type your message..." />
+          <button type="submit" [disabled]="sending() || !activeParticipant()">{{ sending() ? 'Sending...' : 'Send' }}</button>
+        </form>
+
+        <div class="document-panel">
+          <h3>Related Documents</h3>
+          <div class="file-list compact">
+            <div class="file-item" *ngFor="let document of documents()">{{ document.documentName }}</div>
+          </div>
+          <p class="empty-state" *ngIf="!documents().length">No related documents found for this conversation.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

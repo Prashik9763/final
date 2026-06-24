@@ -1,0 +1,232 @@
+<section class="orders-page" (click)="closeStatusModal()">
+  <header class="orders-header" (click)="$event.stopPropagation()">
+    <div class="orders-title-block">
+      <h1>Orders</h1>
+      <p>Manage customer orders, update status and track fulfillment progress.</p>
+    </div>
+
+    <div class="orders-toolbar">
+      <label class="search-shell" aria-label="Search orders">
+        <span class="material-icons">search</span>
+        <input
+          type="text"
+          placeholder="Search by order ID, product or buyer..."
+          [value]="searchTerm()"
+          (input)="setSearch(($any($event.target)).value)"
+        />
+      </label>
+
+      <button type="button" class="toolbar-btn">
+        <span class="material-icons">filter_alt</span>
+        <span>Filter</span>
+      </button>
+
+      <button type="button" class="icon-square-btn" aria-label="Calendar">
+        <span class="material-icons">calendar_month</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="orders-panel" (click)="$event.stopPropagation()">
+    <div class="orders-tabs-row">
+      <nav class="status-tabs" aria-label="Order filters">
+        @for (tab of tabLabels; track tab.key) {
+          <button
+            type="button"
+            class="status-tab"
+            [class.active]="activeTab() === tab.key"
+            (click)="setTab(tab.key)"
+          >
+            {{ tab.label }}
+          </button>
+        }
+      </nav>
+    </div>
+
+    <p class="error-banner" *ngIf="error()">{{ error() }}</p>
+
+    <div class="table-shell" *ngIf="pagedOrders().length; else emptyOrders">
+      <table class="orders-table">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Product Details</th>
+            <th>Buyer Details</th>
+            <th>Quantity</th>
+            <th>Order Date</th>
+            <th>Total Amount</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let order of pagedOrders()">
+            <td class="order-id-cell">
+              <span class="order-code">{{ order.orderNumber }}</span>
+            </td>
+            <td>
+              <div class="product-cell">
+                <div class="product-thumb">{{ orderChipInitials(order) }}</div>
+                <div>
+                  <strong>{{ order.chipName }}</strong>
+                  <div class="meta-line">{{ order.chipType }}</div>
+                  <div class="meta-line">SKU: {{ order.orderNumber }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <strong>{{ order.buyerCompanyName }}</strong>
+              <div class="meta-line">{{ order.distributorCompanyName }}</div>
+            </td>
+            <td class="quantity-cell">{{ order.quantity }}</td>
+            <td>
+              <div class="date-main">{{ order.orderDate | date:'MMM d, y' }}</div>
+              <div class="meta-line">{{ order.orderDate | date:'hh:mm a' }}</div>
+            </td>
+            <td class="amount-cell">{{ order.totalAmount | currency:'USD':'symbol':'1.2-2' }}</td>
+            <td>
+              <span class="status-pill" [ngClass]="statusClass(order.currentStatus)">
+                {{ displayStatus(order.currentStatus) }}
+              </span>
+            </td>
+            <td class="action-cell">
+              <button type="button" class="action-btn primary" (click)="openStatusModal(order); $event.stopPropagation()">
+                Update Status
+                <span class="material-icons">expand_more</span>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ng-template #emptyOrders>
+      <div class="empty-state orders-empty">
+        <div class="section-title">No Orders Found</div>
+        <p class="page-subtitle">Orders created by buyers will appear here automatically.</p>
+      </div>
+    </ng-template>
+
+    <div class="orders-footer">
+      <div class="pagination-copy mobile-copy">
+        Showing {{ visibleFrom() }} to {{ visibleTo() }} of {{ totalFilteredOrders() }} orders
+      </div>
+
+      <div class="footer-right">
+        <div class="pagination-copy desktop-copy">
+          Showing {{ visibleFrom() }} to {{ visibleTo() }} of {{ totalFilteredOrders() }} orders
+        </div>
+
+        <div class="pagination-controls">
+          <button type="button" class="page-arrow" (click)="previousPage()" [disabled]="pageIndex() === 0">
+            <span class="material-icons">chevron_left</span>
+          </button>
+          @for (page of pageNumbers(); track page) {
+            <button
+              type="button"
+              class="page-number"
+              [class.active]="page === pageIndex()"
+              (click)="pageIndex.set(page)"
+            >
+              {{ page + 1 }}
+            </button>
+          }
+          <button type="button" class="page-arrow" (click)="nextPage()" [disabled]="pageIndex() + 1 >= totalPages()">
+            <span class="material-icons">chevron_right</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (isModalOpen() && selectedOrder() && statusDraft()) {
+    <div class="modal-backdrop" (click)="closeStatusModal()">
+      <div class="status-modal" (click)="$event.stopPropagation()">
+        <button type="button" class="modal-close" aria-label="Close" (click)="closeStatusModal()">
+          <span class="material-icons">close</span>
+        </button>
+
+        <div class="modal-title-block">
+          <h2>Update Order Status</h2>
+          <p>Order ID: {{ selectedOrder()?.orderNumber }}</p>
+        </div>
+
+        <div class="status-stepper">
+          @for (step of statusFlow; track step.key) {
+            <div class="step-item" [ngClass]="stepClass(step.key, statusDraft()!.orderStatus)">
+              <div class="step-connector" [class.active]="stepClass(step.key, statusDraft()!.orderStatus) !== 'upcoming'">
+                <span class="step-dot">
+                  <span class="material-icons">
+                    {{ stepClass(step.key, statusDraft()!.orderStatus) === 'complete' ? 'check' : 'circle' }}
+                  </span>
+                </span>
+              </div>
+              <div class="step-label">{{ step.label }}</div>
+            </div>
+          }
+        </div>
+
+        <div class="modal-grid">
+          <label class="field">
+            <span>Status <strong>*</strong></span>
+            <select
+              [value]="statusDraft()!.orderStatus"
+              (change)="setDraftField('orderStatus', ($any($event.target)).value)"
+            >
+              @for (status of statusOptions; track status) {
+                <option [value]="status">{{ displayStatus(status) }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Tracking Number</span>
+            <input type="text" [value]="statusDraft()!.trackingNumber" readonly />
+          </label>
+
+          <label class="field">
+            <span>Logistics Partner</span>
+            <input
+              type="text"
+              [value]="statusDraft()!.logisticsPartner"
+              (input)="setDraftField('logisticsPartner', ($any($event.target)).value)"
+              placeholder="Select logistics partner"
+            />
+          </label>
+
+          <label class="field">
+            <span>Tracking Location</span>
+            <input
+              type="text"
+              [value]="statusDraft()!.trackingLocation"
+              (input)="setDraftField('trackingLocation', ($any($event.target)).value)"
+              placeholder="Current tracking location"
+            />
+          </label>
+
+          <label class="field field-full">
+            <span>Tracking URL</span>
+            <input type="text" [value]="statusDraft()!.trackingUrl" readonly />
+          </label>
+
+          <label class="field field-full">
+            <span>Shipping Notes</span>
+            <textarea
+              rows="4"
+              [value]="statusDraft()!.shippingNotes"
+              (input)="setDraftField('shippingNotes', ($any($event.target)).value)"
+              placeholder="Add delivery instructions or notes for the shipment..."
+            ></textarea>
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" (click)="closeStatusModal()">Cancel</button>
+          <button type="button" class="primary-btn" (click)="updateStatus()" [disabled]="loading()">
+            {{ loading() ? 'Updating...' : 'Update Status' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</section>

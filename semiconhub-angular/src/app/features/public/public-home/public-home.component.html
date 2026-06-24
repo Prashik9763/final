@@ -1,0 +1,193 @@
+<div class="public-shell">
+  <header class="navbar">
+    <div class="brand">SEMICONHUB</div>
+
+    <nav class="nav-links" aria-label="Public navigation">
+      <div class="nav-menu">
+        <a href="#features">Features</a>
+        <a href="#ecosystem">Ecosystem</a>
+        <a href="#about">About</a>
+      </div>
+      <div class="nav-actions">
+        <a routerLink="/auth/login" class="btn-outline">Login</a>
+        <a routerLink="/auth/register" class="btn-primary">Get Started</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Unified Semiconductor Collaboration Platform</p>
+        <h1>One connected hub for semiconductor sourcing and collaboration.</h1>
+        <p class="hero-text">
+          Bring buyers, design teams, manufacturers, and distributors into one operational
+          workspace for sourcing, production visibility, and secure collaboration.
+        </p>
+
+        <div class="hero-actions">
+          <button type="button" class="btn-primary" (click)="handlePrimaryAction()">
+            {{ primaryAction() }}
+          </button>
+          <button type="button" class="btn-secondary" (click)="handleSecondaryAction()">
+            {{ secondaryAction() }}
+          </button>
+        </div>
+      </div>
+
+      <aside class="hero-panel" aria-label="Platform highlights">
+        <div class="panel-heading">
+          <span class="panel-kicker">Platform Snapshot</span>
+          <h2>Operational visibility across the semiconductor lifecycle.</h2>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Connected roles</span>
+          <strong>4 workspaces</strong>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Core flows</span>
+          <strong>RFQ, design, fab, logistics</strong>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Secure onboarding</span>
+          <strong>Organization + admin registration</strong>
+        </div>
+      </aside>
+    </section>
+
+    <section id="features" class="content-section">
+      <div class="section-heading">
+        <p class="eyebrow">Features</p>
+        <h2>Built for coordinated semiconductor operations</h2>
+        <p>
+          Move from request to delivery with shared context, structured workflows, and
+          clearer handoffs between every organization involved.
+        </p>
+      </div>
+
+      <div class="card-grid">
+        @for (card of ecosystemCards; track card.title) {
+          <article class="feature-card">
+            <h3>{{ card.title }}</h3>
+            <p>{{ card.body }}</p>
+          </article>
+        }
+      </div>
+    </section>
+
+    <section id="ecosystem" class="content-section ecosystem-section">
+      <div class="section-heading">
+        <p class="eyebrow">Ecosystem</p>
+        <h2>Connect every team in the semiconductor value chain</h2>
+        <p>
+          SemiconHub keeps requirements, sourcing decisions, fabrication updates, and logistics
+          coordination aligned across organizations instead of scattered across disconnected tools.
+        </p>
+      </div>
+
+      <div class="ecosystem-map" aria-label="Semiconductor ecosystem workflow">
+        <div class="workflow-rail">
+          <article class="workflow-step">
+            <span class="step-index">01</span>
+            <div>
+              <h3>Source</h3>
+              <p>Demand, supplier discovery, RFQs, and comparison data enter one shared pipeline.</p>
+            </div>
+          </article>
+          <article class="workflow-step">
+            <span class="step-index">02</span>
+            <div>
+              <h3>Design</h3>
+              <p>Requirements, architecture decisions, and design handoffs stay attached to the request.</p>
+            </div>
+          </article>
+          <article class="workflow-step">
+            <span class="step-index">03</span>
+            <div>
+              <h3>Build</h3>
+              <p>Feasibility, production status, and fabrication milestones update the full network.</p>
+            </div>
+          </article>
+          <article class="workflow-step">
+            <span class="step-index">04</span>
+            <div>
+              <h3>Deliver</h3>
+              <p>Inventory, alternates, logistics, and delivery updates close the operational loop.</p>
+            </div>
+          </article>
+        </div>
+
+        <aside class="ecosystem-signal">
+          <span class="panel-kicker">Live Coordination Layer</span>
+          <h3>Every role works from the same source of truth.</h3>
+          <ul>
+            <li>Shared requirement context</li>
+            <li>Role-aware operational visibility</li>
+            <li>Cleaner handoffs across organizations</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section id="about" class="content-section cta-section">
+      <div class="cta-panel">
+        <p class="eyebrow">About SemiconHub</p>
+        <h2>Start building smarter semiconductor workflows.</h2>
+        <p>
+          SemiconHub gives teams a shared workspace to manage procurement, design collaboration,
+          manufacturing updates, and distributor coordination with confidence.
+        </p>
+        <div class="cta-actions">
+          <a routerLink="/auth/register" class="btn-primary">Create Organization Account</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" aria-label="Public footer">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <div class="brand">SEMICONHUB</div>
+        <p>
+          Purpose-built for teams that need reliable semiconductor collaboration across
+          procurement, design, manufacturing, and distribution.
+        </p>
+        <div class="footer-highlights" aria-label="Platform highlights">
+          <span>Multi-role workspace</span>
+          <span>Secure organization access</span>
+          <span>Lifecycle visibility</span>
+        </div>
+      </div>
+
+      <div class="footer-column">
+        <h3>Platform</h3>
+        <a href="#features">Features</a>
+        <a href="#ecosystem">Ecosystem</a>
+        <a href="#about">About</a>
+      </div>
+
+      <div class="footer-column">
+        <h3>Workflows</h3>
+        <span>RFQ Management</span>
+        <span>Design Collaboration</span>
+        <span>Production Tracking</span>
+      </div>
+
+      <div class="footer-column">
+        <h3>Access</h3>
+        <a routerLink="/auth/login">Login</a>
+        <a routerLink="/auth/register">Get Started</a>
+        <span>Secure onboarding</span>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>Copyright 2026 SemiconHub. All rights reserved.</span>
+      <div class="footer-meta">
+        <span>Enterprise ready</span>
+        <span>Secure collaboration</span>
+        <span>Modern semiconductor teams</span>
+      </div>
+    </div>
+  </footer>
+</div>

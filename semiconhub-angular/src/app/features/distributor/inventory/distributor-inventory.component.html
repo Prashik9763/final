@@ -1,0 +1,275 @@
+<div class="page-section">
+  <div class="inventory-page-header">
+    <div>
+      <div class="page-kicker">Inventory</div>
+      <p class="page-subtitle">
+        Manage your catalog and track inventory in real-time.
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn btn-secondary export-btn" type="button" (click)="exportCatalog()">
+        <span class="material-icons">download</span>
+        <span>Export Catalog</span>
+      </button>
+      <button class="btn btn-primary add-icon-btn" type="button" aria-label="Add inventory item" title="Add inventory item" (click)="openCreateForm()">
+        <span class="material-icons">add</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="inventory-filter-bar">
+    <label class="search-shell">
+      <span class="material-icons">search</span>
+      <input
+        class="search-input search-input-plain"
+        placeholder="Search by product name, part no. or SKU..."
+        [value]="searchTerm()"
+        (input)="setSearch(($any($event.target)).value)"
+      >
+    </label>
+
+    <label class="filter-shell">
+      <select [value]="statusFilter()" (change)="setStatusFilter(($any($event.target)).value)">
+        <option *ngFor="let status of availableStatuses()" [value]="status">{{ status }}</option>
+      </select>
+    </label>
+
+    <label class="filter-shell">
+      <select [value]="warehouseFilter()" (change)="setWarehouseFilter(($any($event.target)).value)">
+        <option *ngFor="let warehouse of availableWarehouses()" [value]="warehouse">{{ warehouse }}</option>
+      </select>
+    </label>
+
+    <button class="btn btn-secondary filter-action" type="button" (click)="applyFilters()">
+      <span class="material-icons">filter_alt</span>
+      <span>Filter</span>
+    </button>
+  </div>
+
+  <p class="success-banner" *ngIf="successMessage()">{{ successMessage() }}</p>
+  <p class="error-banner" *ngIf="errorMessage()">{{ errorMessage() }}</p>
+  <p class="error-banner" *ngIf="formErrorMessage()">{{ formErrorMessage() }}</p>
+
+  <div class="catalog-grid" *ngIf="filteredInventory().length; else emptyInventory">
+    <article class="catalog-card" *ngFor="let item of filteredInventory()">
+      <div class="catalog-media">
+        <ng-container *ngIf="item.imageUrl; else imageFallback">
+          <img class="catalog-image" [src]="item.imageUrl" [alt]="item.chipName">
+        </ng-container>
+        <ng-template #imageFallback>
+          <div class="catalog-fallback">
+            <span class="material-icons">memory</span>
+          </div>
+        </ng-template>
+      </div>
+
+      <div class="catalog-content">
+        <div class="catalog-top">
+          <div class="catalog-copy">
+            <span class="catalog-sku">{{ shortCodeFor(item.chipId) }}</span>
+            <h3 class="catalog-chip-name">{{ item.chipName }}</h3>
+            <p class="catalog-manufacturer">{{ item.distributorCompanyName }}</p>
+          </div>
+          <span class="card-status-dot" [ngClass]="cardStatusClass(item.status)" [attr.aria-label]="item.status" [title]="item.status"></span>
+        </div>
+
+        <div class="catalog-meta">
+          <div class="meta-chip">
+            <span class="material-icons">location_on</span>
+            <div>
+              <span>Warehouse</span>
+              <strong>{{ item.warehouseLocation }}</strong>
+            </div>
+          </div>
+          <div class="meta-chip">
+            <span class="material-icons">inventory_2</span>
+            <div>
+              <span>Units</span>
+              <strong>{{ item.stock }}</strong>
+            </div>
+          </div>
+          <div class="meta-chip meta-chip-price">
+            <span class="material-icons">attach_money</span>
+            <div>
+              <span>Price</span>
+              <strong>${{ item.price }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="catalog-actions">
+          <button class="icon-action-btn view" type="button" (click)="openDetails(item)" aria-label="View details" title="View details">
+            <span class="material-icons">visibility</span>
+          </button>
+          <button class="icon-action-btn edit" type="button" (click)="openEditForm(item)" aria-label="Edit item" title="Edit item">
+            <span class="material-icons">edit</span>
+          </button>
+          <button class="icon-action-btn delete" type="button" (click)="deleteInventory(item)" aria-label="Delete item" title="Delete item">
+            <span class="material-icons">delete</span>
+          </button>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <ng-template #emptyInventory>
+    <div class="empty-state">
+      <div class="section-title">No Inventory Found</div>
+      <p class="page-subtitle">Inventory listings for this distributor account will appear here.</p>
+    </div>
+  </ng-template>
+
+  <div class="inventory-footer">
+    <div class="summary-pill">Showing {{ filteredInventory().length }} of {{ totalElements() }} items</div>
+    <div class="pagination inventory-pagination">
+      <button class="pager-arrow" type="button" aria-label="Previous page" (click)="goToPage(-1)" [disabled]="pageIndex() === 0">&lsaquo;</button>
+      <span class="pager-current">Page {{ pageIndex() + 1 }} / {{ totalPages() || 1 }}</span>
+      <button class="pager-arrow" type="button" aria-label="Next page" (click)="goToPage(1)" [disabled]="pageIndex() + 1 >= (totalPages() || 1)">&rsaquo;</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="modal-overlay" *ngIf="formVisible()" (click)="cancelForm()">
+  <div class="modal-card inventory-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h2>{{ editingId() ? 'Edit Inventory Item' : 'Add Inventory Item' }}</h2>
+        <p>{{ editingId() ? 'Update the selected inventory listing.' : 'Create a new inventory listing for this distributor account.' }}</p>
+      </div>
+      <button type="button" class="icon-close" aria-label="Close" (click)="cancelForm()">
+        <span class="material-icons">close</span>
+      </button>
+    </div>
+
+    <form class="inventory-form" [formGroup]="form" (ngSubmit)="submitForm()">
+      <div class="inventory-form-grid" (click)="closeChipDropdown()">
+        <label class="upload-panel" (click)="$event.stopPropagation()">
+          <span class="upload-label">Image Upload</span>
+          <div class="upload-preview upload-preview-clickable">
+            <input type="file" accept="image/*" (change)="onImageSelected($event)">
+            <ng-container *ngIf="imagePreview(); else uploadFallback">
+              <img [src]="imagePreview()" alt="Inventory preview">
+            </ng-container>
+            <ng-template #uploadFallback>
+              <div class="upload-placeholder">
+                <span class="material-icons">image</span>
+                <span>No image selected</span>
+                <small>Click to upload</small>
+              </div>
+            </ng-template>
+          </div>
+        </label>
+
+        <div class="fields-panel">
+          <label class="chip-field">
+            <span>Chip</span>
+            <button type="button" class="chip-dropdown-trigger" (click)="toggleChipDropdown(); $event.stopPropagation()">
+              <span>{{ chipNameFor(form.get('chipId')?.value || '') }}</span>
+              <span class="material-icons">{{ chipDropdownOpen() ? 'expand_less' : 'expand_more' }}</span>
+            </button>
+            <div class="chip-dropdown-panel" *ngIf="chipDropdownOpen()" (click)="$event.stopPropagation()">
+              <label class="chip-search">
+                <span class="sr-only">Search chip</span>
+                <input
+                  type="text"
+                  placeholder="Search chip"
+                  [value]="chipSearchTerm()"
+                  (input)="chipSearchTerm.set(($any($event.target)).value)"
+                >
+              </label>
+              <button type="button" class="chip-option placeholder" (click)="chooseChip('')">Select chip</button>
+              <ng-container *ngIf="filteredChips().length; else noChipMatches">
+                <button type="button" class="chip-option" *ngFor="let chip of filteredChips()" (click)="chooseChip(chip.chipId)">
+                  {{ chip.chipName }}
+                </button>
+              </ng-container>
+              <ng-template #noChipMatches>
+                <div class="chip-empty-state">No chips match your search.</div>
+              </ng-template>
+            </div>
+            <small class="field-error" *ngIf="(form.get('chipId')?.touched || formErrorMessage()) && form.get('chipId')?.invalid">Chip selection is required.</small>
+          </label>
+
+          <label>
+            <span>Warehouse Location</span>
+            <input type="text" formControlName="warehouseLocation" placeholder="Warehouse location">
+            <small class="field-error" *ngIf="form.get('warehouseLocation')?.touched && form.get('warehouseLocation')?.invalid">Warehouse location is required.</small>
+          </label>
+
+          <label>
+            <span>Stock</span>
+            <input type="number" formControlName="stock" min="0">
+            <small class="field-error" *ngIf="form.get('stock')?.touched && form.get('stock')?.invalid">Stock must be 0 or more.</small>
+          </label>
+
+          <label>
+            <span>Price</span>
+            <input type="number" formControlName="price" min="0" step="0.01">
+            <small class="field-error" *ngIf="form.get('price')?.touched && form.get('price')?.invalid">Price must be 0 or more.</small>
+          </label>
+
+          <label class="full-width">
+            <span>Status</span>
+            <select formControlName="status">
+              <option value="Available">Available</option>
+              <option value="Limited">Limited</option>
+              <option value="Out of Stock">Out of Stock</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" type="button" (click)="cancelForm()">Cancel</button>
+        <button class="btn btn-primary" type="submit" [disabled]="saving()">{{ saving() ? 'Saving...' : (editingId() ? 'Update Item' : 'Create Item') }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="detailsVisible()" (click)="closeDetails()">
+  <div class="modal-card details-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h2>Inventory Details</h2>
+        <p>Complete information for the selected inventory item.</p>
+      </div>
+      <button type="button" class="icon-close" aria-label="Close" (click)="closeDetails()">
+        <span class="material-icons">close</span>
+      </button>
+    </div>
+
+    <ng-container *ngIf="selectedInventory() as item">
+      <div class="details-layout">
+        <div class="details-image">
+          <ng-container *ngIf="item.imageUrl; else detailsFallback">
+            <img [src]="item.imageUrl" [alt]="item.chipName">
+          </ng-container>
+          <ng-template #detailsFallback>
+            <div class="upload-placeholder compact">
+              <span class="material-icons">memory</span>
+              <span>No image available</span>
+            </div>
+          </ng-template>
+        </div>
+
+        <div class="details-grid">
+          <div class="detail-box"><span>Chip Name</span><strong>{{ item.chipName }}</strong></div>
+          <div class="detail-box"><span>Chip ID</span><strong>{{ item.chipId || '-' }}</strong></div>
+          <div class="detail-box"><span>Distributor Company</span><strong>{{ item.distributorCompanyName }}</strong></div>
+          <div class="detail-box"><span>Warehouse</span><strong>{{ item.warehouseLocation }}</strong></div>
+          <div class="detail-box"><span>Stock</span><strong>{{ item.stock }}</strong></div>
+          <div class="detail-box"><span>Price</span><strong>${{ item.price }}</strong></div>
+          <div class="detail-box"><span>Status</span><strong>{{ item.status }}</strong></div>
+          <div class="detail-box"><span>Inventory ID</span><strong>{{ item.id }}</strong></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" type="button" (click)="closeDetails()">Close</button>
+        <button class="btn btn-primary" type="button" (click)="openEditForm(item); closeDetails()">Edit Item</button>
+      </div>
+    </ng-container>
+  </div>
+</div>

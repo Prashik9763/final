@@ -1,0 +1,76 @@
+﻿<section class="manufacturer-page">
+  <header class="page-header">
+    <div>
+      <h1>Users &amp; Roles</h1>
+      <p>Manage employees, departments and access roles.</p>
+    </div>
+  </header>
+
+  <div class="error" *ngIf="error()">{{ error() }}</div>
+  <div class="success" *ngIf="success()">{{ success() }}</div>
+
+  <section class="panel">
+    <h2>{{ selectedUser() ? 'Edit Employee' : 'Add New Employee' }}</h2>
+    <form class="form-grid" [formGroup]="form" (ngSubmit)="saveUser()">
+      <label>Employee Name<input type="text" formControlName="fullName"><small class="field-error" *ngIf="form.controls.fullName.touched && form.controls.fullName.invalid">Employee name is required.</small></label>
+      <label>Email Address<input type="email" formControlName="email"><small class="field-error" *ngIf="form.controls.email.touched && form.controls.email.hasError('required')">Email is required.</small><small class="field-error" *ngIf="form.controls.email.touched && form.controls.email.hasError('email')">Enter a valid email address.</small></label>
+      <label>Temporary Password<input type="password" formControlName="password"></label>
+      <label>Phone Number<input type="tel" formControlName="phoneNumber"><small class="field-error" *ngIf="form.controls.phoneNumber.touched && form.controls.phoneNumber.hasError('required')">Phone number is required.</small><small class="field-error" *ngIf="form.controls.phoneNumber.touched && form.controls.phoneNumber.hasError('pattern')">Enter a valid phone number.</small></label>
+      <label>Department
+        <select formControlName="departmentId" (change)="syncRoleFromDepartment($any($event.target).value)">
+          <option value="">Select department</option>
+          <option *ngFor="let department of departments()" [value]="department.departmentId">{{ department.departmentName }}</option>
+        </select>
+      </label>
+      <label>Status
+        <select formControlName="status">
+          <option value="ACTIVE">Active</option>
+          <option value="INACTIVE">Inactive</option>
+        </select>
+      </label>
+      <div class="actions full-span">
+        <button type="submit" [disabled]="submitting()">{{ selectedUser() ? 'Update Employee' : 'Add Employee' }}</button>
+        <button type="button" class="secondary" (click)="resetForm()">Clear</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="page-header compact">
+      <h2>Employee Records</h2>
+      <input type="text" placeholder="Search employee..." [value]="search()" (input)="search.set($any($event.target).value)">
+    </div>
+
+    <div class="loading" *ngIf="loading()">Loading employees...</div>
+    <table *ngIf="!loading() && filteredUsers().length">
+      <thead>
+        <tr>
+          <th>Employee Name</th>
+          <th>Department</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of filteredUsers()">
+          <td>{{ user.fullName }}</td>
+          <td>{{ user.departmentName || '-' }}</td>
+          <td>{{ user.role }}</td>
+          <td><span class="badge" [class.success]="user.status === 'ACTIVE'" [class.warn]="user.status !== 'ACTIVE'">{{ user.status }}</span></td>
+          <td class="actions">
+            <button type="button" class="action-icon edit" title="Edit" aria-label="Edit employee" (click)="editUser(user)"><span class="material-icons" aria-hidden="true">edit</span></button>
+            <button type="button" class="action-icon delete" title="Delete" aria-label="Delete employee" (click)="deleteUser(user)"><span class="material-icons" aria-hidden="true">delete</span></button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="empty-state" *ngIf="!loading() && !filteredUsers().length">No employees found.</div>
+  </section>
+
+  <div class="actions pager">
+    <button type="button" class="ghost" (click)="prevPage()" [disabled]="pageIndex() === 0">Previous</button>
+    <span>Page {{ pageIndex() + 1 }}</span>
+    <button type="button" class="ghost" (click)="nextPage()" [disabled]="(pageIndex() + 1) * pageSize() >= totalElements()">Next</button>
+  </div>
+</section>

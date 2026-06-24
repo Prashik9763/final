@@ -1,0 +1,17 @@
+<section class="buyer-page">
+  <div class="page-header"><div><h1>Reports</h1><p>Review live analytics reports generated for procurement performance.</p></div></div>
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+  <div class="panel">
+    <table>
+      <thead><tr><th>Report Type</th><th>Company</th><th>Metric</th><th>Generated</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let report of reports()">
+          <td>{{ report.reportType }}</td>
+          <td>{{ report.companyName }}</td>
+          <td>{{ report.metricValue }}</td>
+          <td>{{ report.generatedAt | date:'medium' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

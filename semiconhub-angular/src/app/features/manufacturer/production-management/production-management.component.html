@@ -1,0 +1,148 @@
+﻿<section class="manufacturer-page">
+  <div class="page-header">
+    <div>
+      <h1>Production Management</h1>
+      <p>Create and manage semiconductor production batches.</p>
+    </div>
+  </div>
+
+  <div class="split-grid">
+    <div class="panel">
+      <h2>Production Requests</h2>
+      <p class="loading" *ngIf="loading()">Loading requests...</p>
+      <table *ngIf="!loading() && requestRows().length">
+        <thead>
+          <tr>
+            <th>Request ID</th>
+            <th>Buyer</th>
+            <th>Chip Type</th>
+            <th>Quantity</th>
+            <th>Team</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let request of requestRows(); trackBy: trackByRequestId">
+            <td>{{ request.requestId }}</td>
+            <td>{{ request.buyer }}</td>
+            <td>{{ request.chipType }}</td>
+            <td>{{ request.quantity === null ? '-' : request.quantity }}</td>
+            <td>{{ request.productionTeam }}</td>
+            <td>{{ request.status }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="empty-state" *ngIf="!loading() && !requestRows().length">No production requests found for this manufacturer account yet.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Create Production Batch</h2>
+      <form [formGroup]="batchForm" (ngSubmit)="createBatch()" class="form-grid">
+        <label>Batch ID <input formControlName="batchCode" /></label>
+        <label>
+          Chip Name
+          <input formControlName="chipName" list="manufacturer-chip-options" />
+          <datalist id="manufacturer-chip-options">
+            <option *ngFor="let chip of chips()" [value]="chip.chipName"></option>
+          </datalist>
+        </label>
+        <label>Quantity <input type="number" formControlName="quantity" /></label>
+        <div class="actions full-span">
+          <button type="submit">Create Batch</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>Production Snapshot</h2>
+      <div class="summary-grid">
+        <div class="stat-card"><strong>{{ batches().length }}</strong><span>visible batches</span></div>
+        <div class="stat-card"><strong>{{ chips().length }}</strong><span>active chips</span></div>
+        <div class="stat-card"><strong>{{ events().length }}</strong><span>selected batch events</span></div>
+      </div>
+      <p class="success" *ngIf="success()">{{ success() }}</p>
+      <p class="error" *ngIf="error()">{{ error() }}</p>
+    </div>
+  </div>
+
+  <div class="split-grid">
+    <div class="panel">
+      <h2>Production Batches</h2>
+      <p class="loading" *ngIf="loading()">Loading batches...</p>
+      <table *ngIf="!loading() && visibleBatches().length">
+        <thead>
+          <tr>
+            <th>Batch ID</th>
+            <th>Chip Name</th>
+            <th>Qty</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let batch of visibleBatches(); trackBy: trackByBatchCode">
+            <td>{{ batch.batchCode }}</td>
+            <td>{{ batch.chipName }}</td>
+            <td>{{ batch.quantity }}</td>
+            <td>
+              <span
+                class="legacy-status"
+                [class.completed-status]="batch.legacyStatus === 'Completed'"
+                [class.halted-status]="batch.legacyStatus === 'Halted'">
+                {{ batch.legacyStatus }}
+              </span>
+            </td>
+            <td class="actions">
+              <button type="button" class="action-icon edit" title="Update Status" aria-label="Update status" (click)="openStatusPopup(batch)"><span class="material-icons" aria-hidden="true">edit</span></button>
+              <button type="button" class="action-icon neutral" title="Review" aria-label="Review batch" (click)="selectBatch(batch)"><span class="material-icons" aria-hidden="true">visibility</span></button>
+              <button type="button" class="action-icon approve" title="Start" aria-label="Start batch" (click)="startBatch(batch.batchId)"><span class="material-icons" aria-hidden="true">play_arrow</span></button>
+              <button type="button" class="action-icon create" title="Complete" aria-label="Complete batch" (click)="completeBatch(batch.batchId)"><span class="material-icons" aria-hidden="true">task_alt</span></button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="empty-state" *ngIf="!loading() && !visibleBatches().length">No production batches found for this manufacturer account yet.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Batch Detail</h2>
+      <ng-container *ngIf="selectedBatch() as batch; else noBatch">
+        <form [formGroup]="updateForm" (ngSubmit)="saveBatchUpdate()" class="form-grid">
+          <label>Quantity <input type="number" formControlName="quantity" /></label>
+          <label>Progress % <input type="number" formControlName="progressPercentage" /></label>
+          <label>
+            Status
+            <select formControlName="status">
+              <option value="HALTED">HALTED</option>
+              <option value="COMPLETED">COMPLETED</option>
+            </select>
+          </label>
+          <div class="actions full-span"><button type="submit">Save Update</button></div>
+        </form>
+        <h3>Production Tracking</h3>
+        <div class="card-list">
+          <div class="card-item" *ngFor="let event of events()">
+            <h4>{{ event.batchCode }}</h4>
+            <p>{{ event.eventDescription }}</p>
+          </div>
+        </div>
+        <p class="empty-state" *ngIf="!events().length">No live production tracking events found for this batch yet.</p>
+      </ng-container>
+      <ng-template #noBatch><p class="empty-state">Select a batch to review production tracking and update progress.</p></ng-template>
+    </div>
+  </div>
+</section>
+
+<div class="status-popup-overlay" *ngIf="statusPopupOpen()">
+  <div class="status-popup">
+    <h2>Update Production Status</h2>
+    <select [value]="selectedBatchStatus()" (change)="selectedBatchStatus.set($any($event.target).value)">
+      <option value="Completed">Completed</option>
+      <option value="Halted">Halted</option>
+    </select>
+    <div class="popup-actions">
+      <button type="button" (click)="updateProductionStatus()">Save</button>
+      <button type="button" class="secondary" (click)="closeStatusPopup()">Cancel</button>
+    </div>
+  </div>
+</div>

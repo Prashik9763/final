@@ -1,0 +1,106 @@
+﻿<section class="manufacturer-page">
+  <div class="page-header">
+    <div>
+      <h1>Chip Catalog</h1>
+      <p>Manage chip records, pricing, stock, and manufacturer-ready catalog status with live CRUD APIs.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="toolbar">
+      <label>
+        Search
+        <input [value]="keyword()" (input)="keyword.set($any($event.target).value)" (keyup.enter)="loadChips()" placeholder="Search chip name" />
+      </label>
+      <label>
+        Sort By
+        <select [value]="sortBy()" (change)="sortBy.set($any($event.target).value); loadChips()">
+          <option value="chipName">Chip Name</option>
+          <option value="price">Price</option>
+          <option value="stockQuantity">Stock</option>
+        </select>
+      </label>
+      <label>
+        Direction
+        <select [value]="direction()" (change)="direction.set($any($event.target).value); loadChips()">
+          <option value="asc">Ascending</option>
+          <option value="desc">Descending</option>
+        </select>
+      </label>
+      <button type="button" class="secondary" (click)="loadChips()">Refresh</button>
+    </div>
+  </div>
+
+  <div class="split-grid">
+    <div class="panel">
+      <h2>{{ editingChipId() ? 'Edit Chip' : 'Create Chip' }}</h2>
+      <form [formGroup]="form" (ngSubmit)="saveChip()" class="form-grid">
+        <label>Chip Name <input formControlName="chipName" /></label>
+        <label>Chip Type <select formControlName="chipType"><option *ngFor="let chipType of chipTypes" [value]="chipType">{{ chipType }}</option></select></label>
+        <label>Voltage <input formControlName="voltage" /></label>
+        <label>Package Type <input formControlName="packageType" /></label>
+        <label>Stock Quantity <input type="number" formControlName="stockQuantity" /></label>
+        <label>MOQ <input type="number" formControlName="moq" /></label>
+        <label>Lead Time <input formControlName="leadTime" /></label>
+        <label>Price <input type="number" formControlName="price" /></label>
+        <label>Status <select formControlName="status"><option *ngFor="let status of statuses" [value]="status">{{ status }}</option></select></label>
+        <div class="actions full-span">
+          <button type="submit">{{ editingChipId() ? 'Update Chip' : 'Create Chip' }}</button>
+          <button type="button" class="ghost" (click)="resetForm()">Clear</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>Catalog Summary</h2>
+      <div class="summary-grid">
+        <div class="stat-card"><strong>{{ totalElements() }}</strong><span>matching chips</span></div>
+        <div class="stat-card"><strong>{{ page() + 1 }}</strong><span>current page</span></div>
+        <div class="stat-card"><strong>{{ chips().length }}</strong><span>records loaded</span></div>
+      </div>
+      <p class="success" *ngIf="success()">{{ success() }}</p>
+      <p class="error" *ngIf="error()">{{ error() }}</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Chip Inventory</h2>
+    <p class="loading" *ngIf="loading()">Loading chip catalog...</p>
+    <table *ngIf="!loading() && chips().length">
+      <thead>
+        <tr>
+          <th>Chip</th>
+          <th>Type</th>
+          <th>Voltage</th>
+          <th>Stock</th>
+          <th>MOQ</th>
+          <th>Lead Time</th>
+          <th>Price</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let chip of chips()">
+          <td>{{ chip.chipName }}</td>
+          <td>{{ chip.chipType }}</td>
+          <td>{{ chip.voltage || '-' }}</td>
+          <td>{{ chip.stockQuantity }}</td>
+          <td>{{ chip.moq }}</td>
+          <td>{{ chip.leadTime || '-' }}</td>
+          <td>{{ chip.price | currency:'USD' }}</td>
+          <td><span class="badge" [class.success]="chip.status === 'ACTIVE'" [class.warn]="chip.status === 'PENDING'" [class.danger]="chip.status === 'INACTIVE'">{{ chip.status || 'ACTIVE' }}</span></td>
+          <td class="actions">
+            <button type="button" class="action-icon edit" title="Edit" aria-label="Edit chip" (click)="editChip(chip)"><span class="material-icons" aria-hidden="true">edit</span></button>
+            <button type="button" class="action-icon delete" title="Delete" aria-label="Delete chip" (click)="deleteChip(chip.chipId)"><span class="material-icons" aria-hidden="true">delete</span></button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="empty-state" *ngIf="!loading() && !chips().length">No chip records found for this manufacturer yet.</p>
+    <div class="actions">
+      <button type="button" class="ghost" (click)="prevPage()">Previous</button>
+      <button type="button" class="ghost" (click)="nextPage()">Next</button>
+    </div>
+  </div>
+</section>

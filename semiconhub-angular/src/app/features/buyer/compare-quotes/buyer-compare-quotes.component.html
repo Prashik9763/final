@@ -1,0 +1,28 @@
+<section class="buyer-page">
+  <div class="page-header">
+    <div>
+      <h1>Compare Quotations</h1>
+      <p>Line up vendor pricing, delivery, and remarks side by side for one RFQ.</p>
+    </div>
+    <a class="inline-link" routerLink="/buyer/quotations">Back to Quotations</a>
+  </div>
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+  <div class="panel">
+    <table>
+      <thead><tr><th>Supplier</th><th>Price</th><th>Delivery</th><th>Remarks</th><th>Status</th><th>Decision</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let quotation of quotations()">
+          <td>{{ quotation.quotedByName }}</td>
+          <td>{{ quotation.quotedPrice | currency:'USD' }}</td>
+          <td>{{ quotation.estimatedDelivery }}</td>
+          <td>{{ quotation.remarks }}</td>
+          <td>{{ quotation.status }}</td>
+          <td>
+            <button type="button" (click)="approve(quotation.quotationId)">Accept</button>
+            <button type="button" class="danger" (click)="reject(quotation.quotationId)">Reject</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,0 +1,130 @@
+<section class="design-page">
+  <header class="page-header manufacturing-partners-heading">
+    <h1>Manufacturing Partners</h1>
+  </header>
+
+  <div class="stats-grid">
+    <article class="stats-card">
+      <h3>Total Partners</h3>
+      <p class="value">{{ totalPartners() }}</p>
+      <p>Contracted manufacturing companies</p>
+    </article>
+    <article class="stats-card">
+      <h3>Fabrication Units</h3>
+      <p class="value">{{ fabricationUnits() }}</p>
+      <p>Active contracted companies</p>
+    </article>
+    <article class="stats-card">
+      <h3>Packaging Units</h3>
+      <p class="value">{{ packagingUnits() }}</p>
+      <p>Other contracted companies</p>
+    </article>
+    <article class="stats-card">
+      <h3>Pending Reviews</h3>
+      <p class="value">{{ pendingReviews() }}</p>
+      <p>Contract approvals awaiting action</p>
+    </article>
+  </div>
+
+  <div class="table-card">
+    <div class="section-header">
+      <h2>Partner Companies</h2>
+      <div class="actions partner-table-actions">
+        <div class="search-box">
+          <input #searchBox type="text" placeholder="Search partners..." (input)="updateSearch(searchBox.value)" />
+        </div>
+        <button class="primary" type="button" (click)="showAddPartnerNotice()">+ Add Partner</button>
+      </div>
+    </div>
+
+    @if (success()) { <p class="success">{{ success() }}</p> }
+    @if (error()) { <p class="error">{{ error() }}</p> }
+
+    @if (loading()) {
+      <p class="message">Loading partners...</p>
+    } @else {
+      <div class="table-wrapper scroll-five">
+        <table>
+          <thead>
+            <tr>
+              <th>Company</th>
+              <th>Specialization</th>
+              <th>Country</th>
+              <th>Status</th>
+              <th>Projects</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (partner of filteredPartners(); track partner.companyId) {
+              <tr>
+                <td>{{ partner.companyName }}</td>
+                <td>{{ partner.industry || (partner.companyType === 'MANUFACTURER' ? 'Manufacturing' : partner.companyType) }}</td>
+                <td>{{ partner.country || '-' }}</td>
+                <td><span class="status" [ngClass]="statusClass(partner.status)">{{ partner.status }}</span></td>
+                <td>{{ contractCount(partner.companyId) }}</td>
+                <td>
+                  <button class="action-icon neutral" type="button" aria-label="View partner" title="View" (click)="showPartnerDetails(partner)">
+                    <span class="material-icons" aria-hidden="true">visibility</span>
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6">No contracted manufacturing partners match the current search.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <div class="pagination">
+      <button class="pager-arrow" type="button" aria-label="Previous page">&#8249;</button>
+      <span class="pager-current">1 / 1</span>
+      <button class="pager-arrow" type="button" aria-label="Next page">&#8250;</button>
+    </div>
+  </div>
+
+  @if (showAddPartnerForm()) {
+    <div class="modal-overlay" (click)="closeAddPartnerForm()">
+      <div class="modal-card partner-modal" (click)="$event.stopPropagation()">
+        <div class="section-header">
+          <h2>Request Partner</h2>
+          <button class="secondary" type="button" (click)="closeAddPartnerForm()">Close</button>
+        </div>
+
+        <p class="message">Enter partner details here. Live partner cards still appear only after contracts are active or completed.</p>
+
+        <form class="form-grid" [formGroup]="form">
+          <div class="field">
+            <label for="companyName">Company Name</label>
+            <input id="companyName" type="text" formControlName="companyName" />
+          </div>
+          <div class="field">
+            <label for="industry">Industry</label>
+            <input id="industry" type="text" formControlName="industry" />
+          </div>
+          <div class="field">
+            <label for="country">Country</label>
+            <input id="country" type="text" formControlName="country" />
+          </div>
+          <div class="field">
+            <label for="status">Status</label>
+            <select id="status" formControlName="status">
+              <option value="ACTIVE">Active</option>
+              <option value="PENDING">Pending</option>
+            </select>
+          </div>
+          <div class="field full-width">
+            <label for="notes">Notes</label>
+            <textarea id="notes" formControlName="notes"></textarea>
+          </div>
+        </form>
+
+        <div class="actions modal-actions">
+          <button class="secondary" type="button" (click)="closeAddPartnerForm()">Cancel</button>
+          <button class="primary" type="button" (click)="submitPartnerRequest()" [disabled]="form.invalid">Submit Request</button>
+        </div>
+      </div>
+    </div>
+  }
+</section>

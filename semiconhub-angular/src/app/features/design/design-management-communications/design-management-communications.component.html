@@ -1,0 +1,85 @@
+<section class="design-page communications-page">
+  <header class="page-header">
+    <div>
+      <h1>Communications</h1>
+      <p>Live buyer and Design House conversations linked to project and requirement collaboration.</p>
+    </div>
+    <button type="button" class="ghost" (click)="load()">Refresh</button>
+  </header>
+
+  <div class="stats-grid">
+    <article class="stat-card"><span>Total Messages</span><strong>{{ totalMessages() }}</strong><p>Platform conversations</p></article>
+    <article class="stat-card"><span>Unread Messages</span><strong>{{ unreadMessages() }}</strong><p>Pending responses</p></article>
+    <article class="stat-card"><span>Active Channels</span><strong>{{ activeChannels() }}</strong><p>Buyer and team contacts</p></article>
+    <article class="stat-card"><span>Linked Contexts</span><strong>{{ scheduledMeetings() }}</strong><p>Projects and requirements</p></article>
+  </div>
+
+  @if (error()) { <div class="error">{{ error() }}</div> }
+  @if (success()) { <div class="success">{{ success() }}</div> }
+
+  <div class="chat-layout">
+    <section class="panel contacts-panel">
+      <div class="page-header compact">
+        <h2>Conversations</h2>
+        <input type="text" placeholder="Search contact..." [value]="search()" (input)="search.set($any($event.target).value)" />
+      </div>
+      @if (!loading() && !contacts().length) {
+        <div class="empty-state">Buyer conversations appear only after proposal approval, NDA signing, and active project status.</div>
+      }
+
+      @if (loading()) {
+        <div class="loading">Loading live conversations...</div>
+      } @else {
+        <div class="chat-list">
+          @for (contact of contacts(); track contact.userId) {
+            <button class="chat-user" type="button" [class.active-user]="contact.userId === activeContactId()" (click)="selectContact(contact.userId)">
+              <div class="user-avatar">{{ initials(contact.userName) }}</div>
+              <div class="user-info">
+                <h4>{{ contact.userName }}</h4>
+                <p>{{ contact.companyName || contact.roleName || 'Collaboration participant' }}</p>
+                <small>{{ contact.subtitle }}</small>
+              </div>
+              @if (contact.existingConversation) {
+                <span class="badge success">Live</span>
+              }
+            </button>
+          } @empty {
+            <div class="empty-state">No buyer or design-company conversations are available.</div>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="panel chat-box">
+      <div class="chat-heading">
+        <div>
+          <h2>{{ activeContact()?.userName || 'Live Chat' }}</h2>
+          <p>{{ activeContact()?.companyName || activeContact()?.roleName || 'Select a contact to open the thread.' }}</p>
+        </div>
+        @if (activeContext()) {
+          <div class="context-pill">
+            <span>{{ activeContext()?.scopeLabel || activeContext()?.relatedEntityType }}</span>
+            <strong>{{ activeContext()?.relatedEntityName || activeContext()?.relatedEntityId }}</strong>
+          </div>
+        }
+      </div>
+
+      <div class="messages">
+        @for (message of activeMessages(); track message.messageId) {
+          <div class="message-bubble" [class.sent]="isSent(message)" [class.received]="!isSent(message)">
+            <strong>{{ isSent(message) ? 'You' : message.senderName }}</strong>
+            <p>{{ message.messageText }}</p>
+            <span>{{ message.sentAt | date:'short' }}</span>
+          </div>
+        } @empty {
+          <div class="empty-state">Select a live contact to open the thread.</div>
+        }
+      </div>
+
+      <form class="message-input" [formGroup]="form" (ngSubmit)="sendMessage()">
+        <input type="text" formControlName="messageText" placeholder="Type your message..." />
+        <button type="submit" [disabled]="sending() || !activeContactId()">{{ sending() ? 'Sending...' : 'Send' }}</button>
+      </form>
+    </section>
+  </div>
+</section>

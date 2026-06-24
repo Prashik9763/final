@@ -1,0 +1,139 @@
+@import '../manufacturer-page.shared.scss';
+
+.preview-overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(15, 23, 42, 0.38);
+  z-index: 30;
+}
+
+.preview-modal {
+  width: min(48rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  background: #fff;
+  border-radius: 1.5rem;
+  padding: 1.5rem;
+  box-shadow: 0 24px 50px rgba(15, 23, 42, 0.24);
+}
+
+.preview-modal h2 {
+  margin: 0 0 1rem;
+}
+
+.empty-table-cell {
+  padding: 1.25rem;
+  text-align: center;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.table-scroll {
+  max-height: 24rem;
+  overflow: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+}
+
+.table-scroll table {
+  min-width: 980px;
+}
+
+.table-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f8fafc;
+  box-shadow: 0 1px 0 #e2e8f0;
+}
+
+.pdf-sheet {
+  padding: 1.5rem;
+  border: 1px solid #dbe2ea;
+  border-radius: 1.25rem;
+  background: linear-gradient(180deg, #ffffff, #f8fafc);
+}
+
+.pdf-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.pdf-header h2 {
+  margin: 0.15rem 0 0;
+}
+
+.eyebrow {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pdf-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0;
+}
+
+.pdf-grid div,
+.pdf-notes {
+  padding: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.pdf-grid span {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: #64748b;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.pdf-notes h3 {
+  margin-top: 0;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .preview-overlay,
+  .preview-overlay * {
+    visibility: visible;
+  }
+
+  .preview-overlay {
+    position: static;
+    background: #fff;
+  }
+
+  .preview-modal {
+    width: auto;
+    max-height: none;
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
+
+@media (max-width: 720px) {
+  .pdf-grid {
+    grid-template-columns: 1fr;
+  }
+}

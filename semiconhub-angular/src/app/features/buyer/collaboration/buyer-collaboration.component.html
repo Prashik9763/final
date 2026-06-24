@@ -1,0 +1,105 @@
+<section class="buyer-page">
+  <div class="page-header">
+    <div>
+      <h1>Communication</h1>
+      <p>Chat with manufacturers, distributors, and design partners through the shared live messaging flow.</p>
+    </div>
+  </div>
+
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+
+  <div class="messages-shell">
+    <aside class="conversation-panel">
+      <label class="search-box">
+        <span class="material-icons">search</span>
+        <input
+          type="search"
+          placeholder="Search partner, company, or project"
+          [value]="searchTerm()"
+          (input)="search($any($event.target).value)"
+        />
+      </label>
+      <p class="empty-state" *ngIf="!loading() && !filteredParticipants().length">
+        Communication appears only after RFQs are approved or custom-design work becomes active and NDA signed.
+      </p>
+
+      <button
+        type="button"
+        class="conversation-item"
+        *ngFor="let participant of filteredParticipants()"
+        [class.active]="selectedParticipant()?.userId === participant.userId"
+        (click)="selectParticipant(participant)"
+      >
+        <span class="company-row">
+          <strong>{{ participant.companyName || participant.userName }}</strong>
+          <span class="badge">{{ participant.roleName || 'Partner' }}</span>
+        </span>
+        <span class="reference-row">
+          <span>{{ participant.relatedEntityType }}</span>
+          <span>{{ participant.relatedEntityName || 'Live context' }}</span>
+        </span>
+        <small>{{ participant.existingConversation ? 'Existing conversation' : 'New conversation' }}</small>
+      </button>
+
+      <p class="empty-state" *ngIf="!filteredParticipants().length && !loading()">
+        No matching communication partners are available.
+      </p>
+    </aside>
+
+    <section class="chat-panel" *ngIf="selectedParticipant() as participant">
+      <header class="chat-header">
+        <div>
+          <h2>{{ conversationHeader().title }}</h2>
+          <p>{{ conversationHeader().subtitle || participant.companyName || participant.userName }}</p>
+        </div>
+        <span class="status-pill">{{ participant.existingConversation ? 'Active' : 'New' }}</span>
+      </header>
+
+      <div class="message-list">
+        <article
+          *ngFor="let message of messages()"
+          [class.own]="isSent(message)"
+        >
+          <div class="message-bubble">
+            <strong>{{ message.senderName }}</strong>
+            <p>{{ message.messageText }}</p>
+            <a *ngIf="message.attachmentName" [href]="message.attachmentUrl" target="_blank" rel="noreferrer">
+              <span class="material-icons">attach_file</span>
+              {{ message.attachmentName }}
+            </a>
+            <small>{{ message.sentAt | date:'medium' }}</small>
+          </div>
+        </article>
+        <p class="empty-state" *ngIf="!messages().length">Start this conversation with a clear project or RFQ update.</p>
+      </div>
+
+      <div class="document-strip">
+        <span>Attachments</span>
+        <span *ngFor="let document of documents()">{{ document.documentName }}</span>
+        <span *ngIf="!documents().length">PDF, contract, proposal, and compliance files can be shared here.</span>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="send()" class="composer">
+        <textarea formControlName="messageText" placeholder="Write a message"></textarea>
+        <label class="attach-btn">
+          <span class="material-icons">attach_file</span>
+          <input
+            type="file"
+            accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt"
+            (change)="onFileSelected($event)"
+          />
+        </label>
+        <span class="file-name" *ngIf="selectedFile()">{{ selectedFile()?.name }}</span>
+        <button type="submit" [disabled]="sending()">
+          <span class="material-icons">send</span>
+          Send
+        </button>
+      </form>
+    </section>
+
+    <section class="chat-panel empty-chat" *ngIf="!selectedParticipant() && !loading()">
+      <span class="material-icons">forum</span>
+      <p>Select a communication partner to start chatting.</p>
+    </section>
+  </div>
+</section>

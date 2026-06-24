@@ -1,0 +1,82 @@
+<section class="design-page">
+  <header class="page-header">
+    <div>
+      <h1>Design Engineer Dashboard</h1>
+      <p>Track assigned semiconductor projects, feasibility work, and engineering milestone delivery.</p>
+    </div>
+  </header>
+
+  <div class="stats-grid">
+    <article class="stats-card">
+      <h3>Assigned Projects</h3>
+      <p class="value">{{ assignedProjectsCount() }}</p>
+      <p>Currently active semiconductor projects</p>
+    </article>
+    <article class="stats-card">
+      <h3>Pending Feasibility</h3>
+      <p class="value">{{ pendingFeasibilityCount() }}</p>
+      <p>Projects awaiting technical analysis</p>
+    </article>
+    <article class="stats-card">
+      <h3>Completed Milestones</h3>
+      <p class="value">{{ completedMilestoneCount() }}</p>
+      <p>Successfully delivered engineering stages</p>
+    </article>
+    <article class="stats-card">
+      <h3>Proposal Success</h3>
+      <p class="value">{{ proposalSuccessRate() }}%</p>
+      <p>Approved proposals from recent submissions</p>
+    </article>
+  </div>
+
+  <div class="table-card">
+    <div class="section-header">
+      <h2>Recent Engineering Projects</h2>
+      <div class="actions">
+        <div class="search-box">
+          <input #searchBox type="text" placeholder="Search projects..." (input)="setSearch(searchBox.value)" />
+        </div>
+        <button type="button" class="secondary" (click)="openContracts()">
+          <span class="material-icons" aria-hidden="true">description</span>
+          Contracts
+        </button>
+      </div>
+    </div>
+
+    @if (projectsError()) {
+      <p class="error">{{ projectsError() }}</p>
+    } @else {
+      <div class="table-wrapper scroll-five">
+        <table>
+          <thead>
+            <tr>
+              <th>Project Code</th>
+              <th>Chip Name</th>
+              <th>Current Stage</th>
+              <th>Buyer</th>
+              <th>Status</th>
+              <th>Deadline</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (project of projects(); track trackByProject($index, project)) {
+              <tr>
+                <td>{{ projectCode(project.projectId) }}</td>
+                <td>{{ project.projectName }}</td>
+                <td>{{ project.proposalTitle || 'Engineering review' }}</td>
+                <td>{{ project.projectDescription || 'Not provided' }}</td>
+                <td><span class="status" [ngClass]="statusClass(project.projectStatus)">{{ project.projectStatus || 'Pending' }}</span></td>
+                <td>{{ project.endDate ? (project.endDate | date: 'dd MMM yyyy') : 'TBD' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6">{{ projectsLoading() ? 'Loading engineering projects...' : 'No engineering projects match the current search.' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+</section>

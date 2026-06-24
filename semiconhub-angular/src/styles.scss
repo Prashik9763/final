@@ -1,0 +1,470 @@
+@import 'styles/variables';
+
+/* ==========================================================================
+   RESET & BASE STYLES
+   ========================================================================== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 15px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--page-bg);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-height: 100vh;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+button {
+  font-family: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+  outline: none;
+}
+
+input, select, textarea {
+  font-family: inherit;
+  outline: none;
+}
+
+/* ==========================================================================
+   LAYOUT CLASSES
+   ========================================================================== */
+.app-container {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  background-color: var(--page-bg);
+}
+
+.main-content {
+  margin-left: var(--sidebar-width);
+  width: calc(100% - var(--sidebar-width));
+  min-width: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+  background: var(--page-bg);
+  transition: var(--transition);
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  min-height: 86px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px clamp(18px, 2.2vw, 32px);
+  z-index: 900;
+}
+
+.page-content {
+  flex: 1;
+  overflow-y: visible;
+  overflow-x: hidden;
+  padding: clamp(18px, 2vw, 28px);
+}
+
+.page-header {
+  margin-bottom: 24px;
+}
+
+.page-title {
+  font-size: clamp(1.75rem, 3vw, 2.2rem);
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.15;
+  margin-bottom: 6px;
+}
+
+.page-subtitle {
+  font-size: 0.98rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Utility Responsive Classes */
+@media (max-width: 992px) {
+  .main-content {
+    margin-left: 90px;
+    width: calc(100% - 90px);
+  }
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    padding: 14px 16px;
+  }
+
+  .page-content {
+    padding: 16px;
+  }
+  .page-title {
+    font-size: 1.8rem;
+  }
+}
+
+/* Design workspace fallback styles.
+   These are scoped globally so lazy design routes stay styled even when the dev
+   server serves a stale component stylesheet chunk. */
+.design-page {
+  display: grid;
+  gap: 1.5rem;
+
+  .page-header,
+  .topbar-card,
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .page-header,
+  .topbar-card {
+    margin-bottom: 0;
+  }
+
+  .page-header h1,
+  .topbar-left h1 {
+    margin: 0;
+    font-size: 2rem;
+    color: #0f172a;
+  }
+
+  .page-header p,
+  .topbar-left p {
+    margin: 0.35rem 0 0;
+    color: #64748b;
+    max-width: 60rem;
+  }
+
+  .topbar-card,
+  .panel,
+  .table-card,
+  .form-card,
+  .activity-card,
+  .footer-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 24px;
+    padding: 1.5rem;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06);
+  }
+
+  .topbar-right,
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .search-box {
+    min-width: min(100%, 280px);
+  }
+
+  .profile-chip {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #0f172a;
+    color: #ffffff;
+    font-weight: 800;
+  }
+
+  .stats-grid,
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+  }
+
+  .stat-card,
+  .stats-card {
+    padding: 1rem 1.1rem;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #f8fbff, #eef4ff);
+    border: 1px solid #dbe7ff;
+  }
+
+  .stat-card strong,
+  .stats-card .value {
+    display: block;
+    margin: 0.2rem 0 0;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    color: #0f172a;
+    font-weight: 800;
+  }
+
+  .stat-card span,
+  .stats-card h3 {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+
+  .stats-card p {
+    margin: 0.25rem 0 0;
+    color: #64748b;
+    font-size: 0.9rem;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+  }
+
+  .full-span,
+  .full-width {
+    grid-column: 1 / -1;
+  }
+
+  label,
+  .field {
+    display: grid;
+    gap: 0.45rem;
+    color: #334155;
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    padding: 0.85rem 0.95rem;
+    border-radius: 14px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+  }
+
+  textarea {
+    min-height: 120px;
+    resize: vertical;
+  }
+
+  button {
+    border: 0;
+    border-radius: 14px;
+    padding: 0.8rem 1.15rem;
+    cursor: pointer;
+    background: #0f766e;
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  button.secondary {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+
+  button.ghost,
+  button.link {
+    background: transparent;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+  }
+
+  button.link {
+    border: 0;
+    padding: 0;
+    color: #0f766e;
+  }
+
+  .table-wrapper {
+    overflow-x: auto;
+  }
+
+  .table-wrapper.scroll-five {
+    max-height: 21rem;
+    overflow: auto;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    text-align: left;
+    padding: 0.9rem 0.75rem;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+    color: #334155;
+  }
+
+  th {
+    color: #475569;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: #ffffff;
+  }
+
+  .table-wrapper.scroll-five th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    box-shadow: 0 1px 0 #e2e8f0;
+  }
+
+  .badge,
+  .status {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+
+  .badge.success,
+  .status.completed,
+  .status.approved,
+  .status.active {
+    background: #dcfce7;
+    color: #15803d;
+  }
+
+  .badge.warn,
+  .status.pending,
+  .status.inactive {
+    background: #ffedd5;
+    color: #c2410c;
+  }
+
+  .empty-state,
+  .loading,
+  .message,
+  .error,
+  .success {
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+  }
+
+  .empty-state,
+  .loading,
+  .message {
+    background: #f8fafc;
+    color: #475569;
+  }
+
+  .error {
+    background: #fef2f2;
+    color: #b91c1c;
+  }
+
+  .success {
+    background: #ecfdf5;
+    color: #047857;
+  }
+
+  .pagination,
+  .pager {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .footer-card {
+    text-align: center;
+    color: #64748b;
+  }
+}
+
+.design-page.communications-page {
+  .chat-layout {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .contacts-panel,
+  .chat-box {
+    min-height: 430px;
+  }
+
+  .chat-list {
+    max-height: 310px;
+    overflow: auto;
+    padding-right: 0.25rem;
+  }
+
+  .chat-box {
+    display: grid;
+    grid-template-rows: auto minmax(220px, 320px) auto;
+  }
+
+  .messages {
+    min-height: 220px;
+    max-height: 320px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  @media (max-width: 980px) {
+    .chat-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .contacts-panel,
+    .chat-box {
+      min-height: auto;
+    }
+  }
+}

@@ -1,0 +1,120 @@
+<div class="admin-page approval-page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Registration Approvals</h1>
+      <p class="page-subtitle">Review new organization registrations, validate documents, and decide whether each account can be activated.</p>
+    </div>
+  </div>
+
+  <div class="admin-notification error notification" *ngIf="errorMessage()">
+    <span class="material-icons">error_outline</span>
+    <p>{{ errorMessage() }}</p>
+  </div>
+
+  <div class="admin-toolbar toolbar-panel">
+    <div class="admin-search search-box">
+      <div class="admin-search-field">
+        <span class="material-icons search-icon">search</span>
+        <input
+          type="text"
+          placeholder="Search by company, email, or admin name"
+          [value]="searchQuery()"
+          (input)="onSearchInput($event)"
+          (keyup.enter)="applySearch()"
+        />
+      </div>
+      <button class="admin-btn admin-btn-primary btn btn-primary" type="button" (click)="applySearch()">Search</button>
+    </div>
+
+    <div class="admin-filters filters-group">
+      <div class="admin-filter filter-item">
+        <label>Status</label>
+        <select class="admin-select" [value]="statusFilter()" (change)="onStatusChange($event)">
+          <option *ngFor="let status of statusOptions" [value]="status">{{ status }}</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-surface table-card">
+    <div class="loading-overlay" *ngIf="isLoading()">
+      <div class="spinner"></div>
+    </div>
+
+    <div class="admin-table-wrap table-responsive">
+      <table class="admin-table data-table">
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>Admin Contact</th>
+            <th>Category</th>
+            <th>Submitted</th>
+            <th>Email Verified</th>
+            <th>Status</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let approval of approvals()">
+            <td>
+              <div class="primary-cell">
+                <span class="primary-name">{{ approval.companyName }}</span>
+                <span class="primary-meta">{{ approval.companyEmail }}</span>
+              </div>
+            </td>
+            <td>
+              <div class="primary-cell">
+                <span class="primary-name">{{ approval.adminFullName }}</span>
+                <span class="primary-meta">{{ approval.adminRole }}<span *ngIf="approval.phoneNumber"> | {{ approval.phoneNumber }}</span></span>
+              </div>
+            </td>
+            <td>{{ approval.companyType }}</td>
+            <td>{{ formatDate(approval.submittedAt) }}</td>
+            <td>{{ formatDate(approval.emailVerifiedAt) }}</td>
+            <td>
+              <span class="status-pill" [ngClass]="getStatusClass(approval.status)">
+                {{ approval.status }}
+              </span>
+            </td>
+            <td class="text-right">
+              <button class="admin-btn admin-btn-outline btn btn-outline" type="button" (click)="openDetail(approval)">Review</button>
+            </td>
+          </tr>
+          <tr *ngIf="!isLoading() && approvals().length === 0">
+            <td colspan="7" class="no-data">
+              <span class="material-icons no-data-icon">inventory_2</span>
+              <p>No registrations found for the selected status and search criteria.</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-footer">
+      <div class="pagination-info">
+        Showing {{ approvals().length }} of {{ totalElements() }} registrations
+      </div>
+
+      <div class="pagination-controls">
+        <div class="page-size-selector">
+          <label>Page Size:</label>
+          <select [value]="pageSize()" (change)="onPageSizeChange($event)">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="25">25</option>
+          </select>
+        </div>
+
+        <div class="pagination-buttons">
+          <button class="btn btn-outline" [disabled]="pageIndex() === 0" (click)="prevPage()">
+            <span class="material-icons">chevron_left</span>
+          </button>
+          <span class="page-number">Page {{ pageIndex() + 1 }} of {{ totalPages() }}</span>
+          <button class="btn btn-outline" [disabled]="pageIndex() >= totalPages() - 1" (click)="nextPage()">
+            <span class="material-icons">chevron_right</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

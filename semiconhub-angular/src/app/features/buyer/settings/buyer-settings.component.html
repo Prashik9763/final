@@ -1,0 +1,67 @@
+<section class="buyer-page settings-page">
+  <div class="page-header">
+    <div>
+      <h1>Settings</h1>
+      <p>Manage your buyer profile, company information, notification controls, and security settings.</p>
+    </div>
+  </div>
+
+  <div class="settings-grid">
+    <div class="panel">
+      <h2>My Profile</h2>
+      <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="form-grid">
+        <label>First Name <input formControlName="firstName" /></label>
+        <label>Last Name <input formControlName="lastName" /></label>
+        <label>Designation <input formControlName="designation" /></label>
+        <label>Email <input formControlName="email" type="email" /></label>
+        <label>Phone Number <input formControlName="phoneNumber" /></label>
+        <div class="actions full-span"><button type="submit">Save My Profile</button></div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>Company Information</h2>
+      <div class="readonly-company">
+        <dl>
+          <div><dt>Company</dt><dd>{{ user()?.companyName || 'Not available' }}</dd></div>
+          <div><dt>Email</dt><dd>{{ companyForm.controls.procurementEmail.value || 'Not available' }}</dd></div>
+          <div><dt>Location</dt><dd>{{ companyForm.controls.companyLocation.value || 'Not available' }}</dd></div>
+          <div><dt>Website</dt><dd>{{ companyForm.controls.companyWebsite.value || 'Not available' }}</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Notification Preferences</h2>
+      <p class="helper-text">Notification choices are saved to your account and restored across sessions.</p>
+      <form [formGroup]="notificationForm" (ngSubmit)="saveNotificationSettings()" class="preference-list">
+        <label class="toggle-row"><span><strong>RFQ Updates</strong><small>Receive supplier response alerts.</small></span><input type="checkbox" formControlName="rfqUpdates" /></label>
+        <label class="toggle-row"><span><strong>Supplier Messages</strong><small>Get chat updates from your partners.</small></span><input type="checkbox" formControlName="supplierMessages" /></label>
+        <label class="toggle-row"><span><strong>Contract Renewal Alerts</strong><small>Stay ahead of contract expiry dates.</small></span><input type="checkbox" formControlName="contractRenewalAlerts" /></label>
+        <label class="toggle-row"><span><strong>Production Delay Alerts</strong><small>Track delay notifications from the supply chain.</small></span><input type="checkbox" formControlName="productionDelayAlerts" /></label>
+        <label class="toggle-row"><span><strong>Requirement Approval Updates</strong><small>Follow requirement approval changes.</small></span><input type="checkbox" formControlName="requirementApprovalUpdates" /></label>
+        <label class="toggle-row"><span><strong>Document Notifications</strong><small>See file and document uploads.</small></span><input type="checkbox" formControlName="documentNotifications" /></label>
+        <label class="toggle-row"><span><strong>System Announcements</strong><small>Keep up with platform-wide notices.</small></span><input type="checkbox" formControlName="systemAnnouncements" /></label>
+        <div class="actions"><button type="submit">Save Notification Preferences</button></div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>Security Settings</h2>
+      <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="form-grid">
+        <label>Current Password <input type="password" formControlName="currentPassword" /></label>
+        <label>New Password <input type="password" formControlName="newPassword" /></label>
+        <label>Confirm Password <input type="password" formControlName="confirmPassword" /></label>
+        <p class="error full-span" *ngIf="passwordForm.hasError('passwordMismatch')">New password and confirmation must match.</p>
+        <div class="actions full-span">
+          <button type="submit">Change Password</button>
+          <button type="button" class="secondary" (click)="cancelPasswordChange()">Cancel</button>
+        </div>
+      </form>
+      <p class="helper-text">Password Last Changed Date: <strong>{{ lastPasswordUpdate() }}</strong></p>
+    </div>
+  </div>
+
+  <p class="success" *ngIf="success()">{{ success() }}</p>
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+</section>

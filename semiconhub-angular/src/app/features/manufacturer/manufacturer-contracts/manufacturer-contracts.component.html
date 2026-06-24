@@ -1,0 +1,54 @@
+<section class="manufacturer-page">
+  <div class="page-header">
+    <div>
+      <h1>Manufacturer Contracts</h1>
+      <p>Review live long-term supply agreements between bulk buyers and manufacturer or design suppliers.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <p class="error" *ngIf="error()">{{ error() }}</p>
+    <p class="loading" *ngIf="loading()">Loading contracts...</p>
+    <table *ngIf="!loading() && contracts().length">
+      <thead>
+        <tr>
+          <th>Buyer / Bulk Customer</th>
+          <th>Manufacturer / Design Supplier</th>
+          <th>RFQ</th>
+          <th>Status</th>
+          <th>Agreement Window</th>
+          <th>Document</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let contract of contracts()">
+          <td>{{ contract.buyerCompanyName }}</td>
+          <td>{{ contract.supplierCompanyName }}</td>
+          <td>{{ contract.rfqId }}</td>
+          <td><span class="badge">{{ contract.contractStatus }}</span></td>
+          <td>{{ agreementWindow(contract) }}</td>
+          <td>{{ contract.contractDocument || "Not uploaded" }}</td>
+          <td class="actions">
+            <button type="button" class="icon-action view" *ngIf="statusClass(contract.contractStatus) === 'pending'" (click)="approve(contract.contractId)" aria-label="Approve" title="Approve">
+              <span class="material-icons" aria-hidden="true">check</span>
+            </button>
+            <button type="button" class="icon-action edit" *ngIf="statusClass(contract.contractStatus) === 'approved'" (click)="complete(contract.contractId)" aria-label="Complete" title="Complete">
+              <span class="material-icons" aria-hidden="true">task_alt</span>
+            </button>
+            <button type="button" class="icon-action upload" *ngIf="canUploadDocument(contract)" (click)="uploadContractDocument(contract)" aria-label="Upload signed document" title="Upload signed document">
+              <span class="material-icons" aria-hidden="true">upload_file</span>
+            </button>
+            <button type="button" class="icon-action chat" *ngIf="canChat(contract)" (click)="chatPartner(contract)" aria-label="Chat partner" title="Chat partner">
+              <span class="material-icons" aria-hidden="true">chat</span>
+            </button>
+            <button type="button" class="icon-action delete" *ngIf="statusClass(contract.contractStatus) !== 'rejected' && statusClass(contract.contractStatus) !== 'completed'" (click)="terminate(contract.contractId)" aria-label="Terminate" title="Terminate">
+              <span class="material-icons" aria-hidden="true">close</span>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="empty-state" *ngIf="!loading() && !contracts().length">No live contracts found.</p>
+  </div>
+</section>

@@ -1,0 +1,23 @@
+.buyer-page { display: grid; gap: 1rem; }
+.page-header { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
+.panel { background: #fff; border-radius: 18px; padding: 1rem; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06); }
+.toolbar, .form-grid, .stats-grid, .detail-grid, .settings-grid { display: grid; gap: 1rem; }
+.toolbar { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.form-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.stats-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.detail-grid, .settings-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+input, select, textarea, button { padding: 0.75rem; border: 1px solid #d4d8dd; border-radius: 12px; }
+textarea { min-height: 120px; }
+button { background: #0f766e; color: #fff; cursor: pointer; }
+button.secondary { background: #334155; }
+button.danger { background: #b91c1c; }
+button.link { background: transparent; color: #0f766e; border: 0; padding: 0; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 0.8rem; border-bottom: 1px solid #edf1f5; text-align: left; vertical-align: top; }
+th { background: #f8fafc; cursor: pointer; }
+.metric-card { background: linear-gradient(135deg, #ecfeff, #f8fafc); border-radius: 18px; padding: 1rem; }
+.chip, .badge { display: inline-flex; padding: 0.25rem 0.6rem; border-radius: 999px; background: #e2e8f0; font-size: 0.85rem; }
+.error { color: #b91c1c; }
+.success { color: #047857; }
+.loading { color: #475569; }
+a.inline-link { color: #0f766e; text-decoration: none; font-weight: 600; }

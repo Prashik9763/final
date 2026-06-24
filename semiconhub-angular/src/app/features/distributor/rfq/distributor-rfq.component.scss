@@ -1,0 +1,66 @@
+.rfq-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-top: 32px;
+  margin-bottom: 32px;
+}
+
+.rfq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 24px;
+}
+
+.rfq-card {
+  border-radius: 24px;
+  padding: 24px;
+}
+
+.rfq-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.rfq-header h3 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+
+.rfq-header p,
+.rfq-meta span,
+.rfq-notes {
+  color: #64748b;
+}
+
+.rfq-meta {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.rfq-meta span {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.rfq-notes {
+  line-height: 1.7;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 1200px) {
+  .rfq-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .rfq-stats-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,101 @@
+<section class="notifications-shell">
+  <header class="notifications-header">
+    <div class="header-copy">
+      <div class="page-kicker">Notifications</div>
+      <p class="page-subtitle">
+        Follow every order stage in one thread, with shipment and system alerts grouped cleanly.
+      </p>
+    </div>
+  </header>
+
+  <div class="toolbar-card">
+    <div class="notification-tabs" aria-label="Notification filters">
+      <button type="button" class="tab-btn" [class.active]="filter() === 'ALL'" (click)="setFilter('ALL')">All</button>
+      <button type="button" class="tab-btn" [class.active]="filter() === 'ORDERS'" (click)="setFilter('ORDERS')">Orders</button>
+      <button type="button" class="tab-btn" [class.active]="filter() === 'SHIPMENTS'" (click)="setFilter('SHIPMENTS')">Shipments</button>
+      <button type="button" class="tab-btn" [class.active]="filter() === 'SYSTEM'" (click)="setFilter('SYSTEM')">System</button>
+      <button type="button" class="tab-btn" [class.active]="filter() === 'UNREAD'" (click)="setFilter('UNREAD')">Unread</button>
+    </div>
+
+    <div class="toolbar-actions">
+      <label class="search-shell">
+        <span class="material-icons">search</span>
+        <input
+          type="text"
+          placeholder="Search notifications..."
+          [value]="searchTerm()"
+          (input)="setSearch(($any($event.target)).value)"
+        />
+      </label>
+    </div>
+  </div>
+
+  <div class="notification-list" *ngIf="groupedNotifications().length; else emptyNotifications">
+    <article
+      class="notification-thread"
+      *ngFor="let thread of groupedNotifications()"
+      [class.expanded]="isThreadExpanded(thread)"
+      [class.unread]="!thread.read"
+      [class.read]="thread.read"
+      [class.order-thread]="thread.kind === 'order'"
+      [class.shipment-thread]="thread.kind === 'shipment'"
+      [class.system-thread]="thread.kind === 'system'"
+    >
+      <div class="thread-marker" [ngClass]="thread.tone">
+        <span class="material-icons">{{ thread.icon }}</span>
+      </div>
+
+      <div class="thread-body">
+        <div class="thread-head">
+          <div class="thread-copy">
+            <div class="thread-topline">
+              <h3>{{ thread.title }}</h3>
+              <span class="status-badge" [class.is-read]="thread.read">
+                {{ thread.unreadCount > 0 ? thread.unreadCount + ' new' : 'All read' }}
+              </span>
+            </div>
+            <p>{{ thread.subtitle }}</p>
+          </div>
+          <span class="meta-time">{{ thread.latestAt | date:'medium' }}</span>
+        </div>
+
+        <div class="thread-meta">
+          <span class="category-pill">{{ thread.badge }}</span>
+          <span class="meta-time" *ngIf="thread.orderNumber">Order {{ thread.orderNumber }}</span>
+        </div>
+
+        <div class="thread-accordion">
+          <button type="button" class="thread-toggle" (click)="toggleThread(thread)">
+            <span>{{ isThreadExpanded(thread) ? 'Hide tracking flow' : 'Show tracking flow' }}</span>
+            <span class="material-icons">{{ isThreadExpanded(thread) ? 'expand_less' : 'expand_more' }}</span>
+          </button>
+
+          <div class="thread-flow" *ngIf="isThreadExpanded(thread)">
+            <div class="flow-line"></div>
+            <div class="flow-item" *ngFor="let item of thread.notifications">
+              <span class="flow-dot" [ngClass]="item.tone"></span>
+              <div class="flow-copy">
+                <div class="flow-head">
+                  <strong>{{ item.stageLabel }}</strong>
+                  <span>{{ item.createdAt | date:'short' }}</span>
+                </div>
+                <p>{{ item.description }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="chevron-icon" (click)="toggleThread(thread)" [attr.aria-label]="isThreadExpanded(thread) ? 'Collapse thread' : 'Expand thread'">
+        <span class="material-icons">{{ isThreadExpanded(thread) ? 'expand_less' : 'chevron_right' }}</span>
+      </button>
+    </article>
+  </div>
+
+  <ng-template #emptyNotifications>
+    <div class="empty-state">
+      <div class="section-title">No Notifications</div>
+      <p class="page-subtitle">Buyer order and shipment updates will appear here as one timeline per order.</p>
+    </div>
+  </ng-template>
+</section>

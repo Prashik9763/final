@@ -1,0 +1,19 @@
+<section class="manufacturer-page">
+  <div class="page-header">
+    <div>
+      <h1>Manufacturer Profile</h1>
+      <p>Maintain the logged-in manufacturer user profile using the shared user APIs.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <form [formGroup]="form" (ngSubmit)="save()" class="form-grid">
+      <label>Full Name <input formControlName="fullName" /></label>
+      <label>Email <input formControlName="email" /></label>
+      <label>Phone Number <input formControlName="phoneNumber" /></label>
+      <div class="actions full-span"><button type="submit">Save Profile</button></div>
+    </form>
+    <p class="success" *ngIf="success()">{{ success() }}</p>
+    <p class="error" *ngIf="error()">{{ error() }}</p>
+  </div>
+</section>

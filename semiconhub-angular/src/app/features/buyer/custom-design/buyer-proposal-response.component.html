@@ -1,0 +1,155 @@
+<section class="buyer-page proposal-response">
+  <div class="page-header">
+    <div>
+      <h1>Proposal Response</h1>
+      <p>Review the designer proposal, sign the NDA, and move the collaboration through execution.</p>
+    </div>
+    <div class="header-actions">
+      <a class="inline-link" routerLink="/buyer/custom-design">Back to custom design</a>
+      <a
+        class="inline-link chat-link"
+        *ngIf="canChat()"
+        routerLink="/buyer/communication"
+        [queryParams]="{ supplierId: collaboration()?.manufacturerCompanyId, projectId: project()?.projectId }">
+        Chat with design team
+      </a>
+    </div>
+  </div>
+
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+  <p class="success" *ngIf="success()">{{ success() }}</p>
+
+  <div class="workflow-strip" *ngIf="workflowStages().length">
+    <article class="workflow-step" *ngFor="let step of workflowStages()" [ngClass]="statusTone(step.tone)">
+      <span class="workflow-index">{{ step.key }}</span>
+      <strong>{{ step.label }}</strong>
+    </article>
+  </div>
+
+  <div class="detail-layout" *ngIf="project() as projectItem; else loadingTpl">
+    <div class="detail-main">
+      <article class="panel info-panel">
+        <div class="panel-header">
+          <div>
+            <h2>{{ projectItem.projectName }}</h2>
+            <p>{{ projectItem.projectDescription }}</p>
+          </div>
+          <span class="status-badge" [ngClass]="badgeClass(workflowStatus())">{{ stageLabel(workflowStatus()) }}</span>
+        </div>
+
+        <div class="info-grid">
+          <div>
+            <span>Request</span>
+            <strong>{{ projectItem.projectId }}</strong>
+          </div>
+          <div>
+            <span>Proposal</span>
+            <strong>{{ proposal()?.proposalTitle || projectItem.proposalTitle || 'Awaiting proposal' }}</strong>
+          </div>
+          <div>
+            <span>Designer</span>
+            <strong>{{ proposal()?.designerName || 'Design team' }}</strong>
+          </div>
+          <div>
+            <span>Execution Window</span>
+            <strong>{{ projectItem.startDate || 'TBD' }} - {{ projectItem.endDate || 'TBD' }}</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Proposal Review</h2>
+            <p>Check the proposal details and attachments before approving or rejecting.</p>
+          </div>
+        </div>
+
+        <div class="proposal-grid" *ngIf="proposal() as proposalItem; else noProposalTpl">
+          <div class="proposal-card">
+            <span class="card-label">Cost</span>
+            <strong>{{ proposalItem.estimatedBudget | currency:'USD':'symbol':'1.0-0' }}</strong>
+          </div>
+          <div class="proposal-card">
+            <span class="card-label">Designer</span>
+            <strong>{{ proposalItem.designerName }}</strong>
+          </div>
+          <div class="proposal-card">
+            <span class="card-label">Proposal Status</span>
+            <strong>{{ proposalItem.proposalStatus }}</strong>
+          </div>
+          <div class="proposal-card wide">
+            <span class="card-label">Proposal Description</span>
+            <p>{{ proposalItem.proposalDescription }}</p>
+          </div>
+        </div>
+
+        <ng-template #noProposalTpl>
+          <div class="empty-state">No proposal has been attached to this request yet.</div>
+        </ng-template>
+
+        <div class="button-row">
+          <button type="button" class="primary" [disabled]="saving() || !canApproveProposal()" (click)="approveProposal()">Approve</button>
+          <button type="button" class="secondary" [disabled]="saving() || !canApproveProposal()" (click)="rejectProposal()">Reject</button>
+          <button type="button" class="secondary" [disabled]="saving()" *ngIf="canShowNda()" (click)="signNda()">Sign NDA</button>
+          <button type="button" class="secondary" [disabled]="saving()" (click)="moveToHold()">Move to Hold</button>
+          <button type="button" class="primary" [disabled]="saving()" (click)="requestChanges()">Changes Required</button>
+          <button type="button" class="primary" [disabled]="saving()" (click)="finalApprove()">Final Approve</button>
+          <a
+            class="primary chat-action"
+            *ngIf="canChat()"
+            routerLink="/buyer/communication"
+            [queryParams]="{ supplierId: collaboration()?.manufacturerCompanyId, projectId: projectItem.projectId }">
+            Chat
+          </a>
+        </div>
+      </article>
+    </div>
+
+    <aside class="detail-side">
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Request Details</h2>
+            <p>Current collaboration status and buyer notes.</p>
+          </div>
+        </div>
+        <dl class="detail-list">
+          <div><dt>Collaboration</dt><dd>{{ collaboration()?.collaborationStatus || 'REQUEST_SENT' }}</dd></div>
+          <div><dt>NDA</dt><dd>{{ collaboration()?.ndaStatus || 'PENDING' }}</dd></div>
+          <div><dt>Secure File</dt><dd>{{ collaboration()?.secureFilePath || '-' }}</dd></div>
+          <div><dt>Notes</dt><dd>{{ collaboration()?.communicationNotes || 'No notes added yet.' }}</dd></div>
+        </dl>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Project Files</h2>
+            <p>Documents attached to the project and proposal.</p>
+          </div>
+        </div>
+        <div class="document-stack">
+          <div class="document-group">
+            <span class="card-label">Project Attachments</span>
+            <div class="document-item" *ngFor="let doc of projectDocuments()">
+              <strong>{{ doc.documentName }}</strong>
+              <span>{{ doc.uploadedAt | date:'mediumDate' }}</span>
+            </div>
+          </div>
+          <div class="document-group">
+            <span class="card-label">Proposal Attachments</span>
+            <div class="document-item" *ngFor="let doc of proposalDocuments()">
+              <strong>{{ doc.documentName }}</strong>
+              <span>{{ doc.uploadedAt | date:'mediumDate' }}</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </aside>
+  </div>
+
+  <ng-template #loadingTpl>
+    <p class="loading" *ngIf="loading()">Loading proposal response...</p>
+  </ng-template>
+</section>

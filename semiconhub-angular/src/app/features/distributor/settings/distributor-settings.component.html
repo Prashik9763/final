@@ -1,0 +1,36 @@
+<h1 class="page-title">Distributor Organization Profile</h1>
+
+<p class="page-subtitle">
+  Manage organization settings, compliance information and regional configuration.
+</p>
+
+<div class="panel settings-panel">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">Organization Information</h2>
+      <p class="section-subtitle">Update distributor account and regional details</p>
+    </div>
+  </div>
+
+  <form class="settings-grid" [formGroup]="form">
+    <div class="form-group">
+      <label class="form-label">Organization Name</label>
+      <input type="text" class="form-input" formControlName="organizationName">
+    </div>
+    <div class="form-group">
+      <label class="form-label">GST / Registration ID</label>
+      <input type="text" class="form-input" formControlName="registrationId">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Business Email</label>
+      <input type="email" class="form-input" formControlName="businessEmail">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Regional Distribution Area</label>
+      <input type="text" class="form-input" formControlName="region">
+    </div>
+  </form>
+
+  <button class="btn btn-primary btn-sm" type="button" (click)="save()">Save Settings</button>
+  <p class="success-text" *ngIf="saved">Settings saved.</p>
+</div>
